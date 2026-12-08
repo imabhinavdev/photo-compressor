@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -148,7 +149,7 @@ fun SingleSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
                     Button(
                         onClick = onCompress,
                         enabled = state.canStart,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
                     ) {
                         if (state.starting) {
                             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

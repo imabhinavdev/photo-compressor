@@ -140,6 +140,15 @@ class BatchSetupViewModel(
         publish()
     }
 
+    /** Removes several photos at once (e.g. unselected in the gallery) with a single list update. */
+    fun removePhotos(uris: Collection<Uri>) {
+        var changed = false
+        for (uri in uris) {
+            if (entries.remove(uri.toString()) != null) changed = true
+        }
+        if (changed) publish()
+    }
+
     fun clearAll() {
         resolveJobs.forEach { it.cancel() }
         resolveJobs.clear()

@@ -171,6 +171,12 @@ choose JPEG in Manual to compress it")` — never silently convert):
 - `reconcile()` at app start: active jobs without running work → INTERRUPTED.
 - Notifications: progress "12 of 500 · 3 skipped · 1 failed"; final "Done: 480 compressed, 15 skipped, 5 failed";
   interrupted/paused notifications. POST_NOTIFICATIONS is requested by the UI before starting a batch on 33+.
+- In-app gallery (`ui/gallery`): "Add photos" in a batch asks for READ_MEDIA_IMAGES (Android 13+, plus
+  READ_MEDIA_VISUAL_USER_SELECTED for partial access on 14+) or READ_EXTERNAL_STORAGE (Android 10–12) and shows
+  MediaStore images in its own grid, because the system Photo Picker caps each pick (usually at 100). No selection
+  limit; long-press-drag range selection with edge auto-scroll; per-album select all. Denied access falls back to the
+  Photo Picker. Gallery URIs (content://media/…/images/media/ID) are read-only to the app, so REPLACE keeps those
+  originals unchanged and the setup screen warns about them like Photo Picker URIs.
 - Picked URIs: try `takePersistableUriPermission` (read; plus write in REPLACE mode); ignore failures
   (limit reached / not persistable). If a source becomes unreadable later → item FAILED(ACCESS_DENIED).
   Release grants when the job is deleted.

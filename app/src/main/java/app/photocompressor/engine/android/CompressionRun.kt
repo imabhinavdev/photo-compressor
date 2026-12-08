@@ -12,6 +12,7 @@ import app.photocompressor.engine.EncodedOutput
 import app.photocompressor.engine.EngineResult
 import app.photocompressor.engine.ImageInfo
 import app.photocompressor.engine.SourceImage
+import app.photocompressor.engine.codec.AreaResize
 import app.photocompressor.engine.codec.QualitySearch
 import app.photocompressor.engine.codec.ResizeMath
 import app.photocompressor.model.CompressionMode
@@ -76,11 +77,12 @@ internal class CompressionRun(
         val smartResized = resizing && effectiveResize !== settings.resize
         val preserve = settings.metadata == MetadataPolicy.PRESERVE
         val bake = resizing || !preserve || !target.supportsExifWrite
+        // tw x th is in visual (display) orientation. For 90°/270° EXIF orientations the pixels are stored
+        // transposed, so the scale step (which runs before rotation in [transform]) must target th x tw.
+        // Getting this wrong stretches rotated phone photos to the wrong aspect ratio.
         val swap = info.exifOrientation in 5..8
-        val targetStoredW = if (bake && swap) th else tw
-        val targetStoredH = if (bake && swap) tw else th
-        val decodeW = if (swap) targetStoredH else targetStoredW // dims in stored orientation
-        val decodeH = if (swap) targetStoredW else targetStoredH
+        val decodeW = if (swap) th else tw // dims in stored orientation
+        val decodeH = if (swap) tw else th
 
         // Memory guard: the full-resolution bitmap plus a decoded candidate and working copies.
         var sample = 1
@@ -89,8 +91,8 @@ internal class CompressionRun(
         }
         val decodedPixels = (info.storedWidth.toLong() / sample) * (info.storedHeight.toLong() / sample)
         val outPixels = tw.toLong() * th
-        // Decoded bitmap, plus the transformed copy when orientation/scale must be applied.
-        val needed = (decodedPixels + if (bake) outPixels else 0L) * 4 + 16L * 1024 * 1024
+        // Decoded bitmap, plus the resized and rotated copies when orientation/scale must be applied.
+        val needed = (decodedPixels + if (bake) outPixels * 2 else 0L) * 4 + 16L * 1024 * 1024
         if (needed > Runtime.getRuntime().maxMemory() * 0.85) {
             return EngineResult.Failed(
                 info, ItemReason.TOO_LARGE,
@@ -171,7 +173,7 @@ internal class CompressionRun(
             if (preset == Preset.MAXIMUM) {
                 val f = File(workDir, "c${counter++}.png")
                 val ssim = Encoders.encodePngQuantized(work, f)
-                if (ssim >= t.meanTile && f.length() < best.size) {
+                if (ssim >= SmartThresholds.PNG_QUANTIZED_MIN_SSIM && f.length() < best.size) {
                     best = Candidate(f, f.length(), null, false)
                     notes += "Colors were reduced to make the file smaller. Maximum compression may reduce quality noticeably."
                 }
@@ -320,9 +322,13 @@ internal class CompressionRun(
     // ---------------------------------------------------------------- pixels
 
     /** Applies EXIF orientation and scales to [w] x [h] (given in stored orientation) in one filtered pass. */
-    private fun transform(src: Bitmap, orientation: Int, w: Int, h: Int): Bitmap {
+    private fun transform(decoded: Bitmap, orientation: Int, w: Int, h: Int): Bitmap {
+        // Downscale with area averaging first (sharp, no aliasing), so the matrix below only rotates/flips.
+        // Bilinear matrix scaling is kept only for the rare upscale.
+        val downscale = (w < decoded.width || h < decoded.height) && w <= decoded.width && h <= decoded.height
+        val src = if (downscale) areaResize(decoded, w, h) else decoded
         val m = Matrix()
-        m.setScale(w.toFloat() / src.width, h.toFloat() / src.height)
+        if (!downscale) m.setScale(w.toFloat() / src.width, h.toFloat() / src.height)
         val o = Matrix()
         when (orientation) {
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> o.setScale(-1f, 1f)
@@ -335,7 +341,20 @@ internal class CompressionRun(
         }
         m.postConcat(o)
         if (m.isIdentity) return src
-        return Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+        val out = Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+        if (src !== decoded && out !== src) src.recycle()
+        return out
+    }
+
+    private fun areaResize(src: Bitmap, w: Int, h: Int): Bitmap {
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setHasAlpha(src.hasAlpha())
+        AreaResize.resize(
+            src.width, src.height, w, h,
+            readRow = { y, row -> src.getPixels(row, 0, src.width, 0, y, src.width, 1) },
+            writeRow = { y, row -> out.setPixels(row, 0, w, 0, y, w, 1) },
+        )
+        return out
     }
 
     private fun flatten(src: Bitmap): Bitmap {

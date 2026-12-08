@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import app.photocompressor.R
 import app.photocompressor.model.CompressionMode
 import app.photocompressor.model.CompressionSettings
@@ -68,7 +69,10 @@ internal fun ModeSection(
                         }
                     },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = ModeKind.entries.size),
-                    label = { Text(labels[index], maxLines = 1) },
+                    // No checkmark: it squeezes the label ("Smart Auto") out of its segment on narrow screens.
+                    // The selected segment is still shown by its fill colour.
+                    icon = {},
+                    label = { Text(labels[index], maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }

@@ -4,15 +4,30 @@ A free, private photo compressor for Android. It shrinks photos on your phone wh
 
 No account. No ads. No subscription. No upload. The app does not even request internet permission.
 
+Photo access is optional and read-only. It lets the built-in gallery select any number of photos at once. If you don't allow it, the app uses Android's photo picker, which lets you add up to 100 photos per pick.
+
 [![Latest release](https://img.shields.io/github/v/release/imabhinavdev/photo-compressor?label=download)](https://github.com/imabhinavdev/photo-compressor/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home screen" width="200">
+  <img src="docs/screenshots/single.png" alt="Compress a single photo with Smart Auto" width="200">
+  <img src="docs/screenshots/batch.png" alt="Compress multiple photos or a whole folder" width="200">
+  <img src="docs/screenshots/settings.png" alt="Settings: preferred compression and output format" width="200">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/result.png" alt="Result: 209.9 KB photo compressed to 22.3 KB" width="400">
+</p>
+
 ## Features
 
-- **Single photo or unlimited batches.** Pick photos in as many rounds as you like, or point the app at a whole folder. The app imposes no count limit, daily cap or paid tier.
+- **Single photo or unlimited batches.** Select 100, 1,000 or 5,000 photos at once in the built-in gallery: tap, long-press and drag across a range, or select a whole album. You can also point the app at a whole folder. The app imposes no count limit, daily cap or paid tier.
 - **Smart Auto (default).** Each photo is analysed on its own. The app tries lossless optimisation first. When lossy compression helps, it compares candidates with a perceptual quality check (SSIM) and keeps the smallest one that still looks right. If it can't make a photo meaningfully smaller, it skips it and never makes a file bigger.
 - **Presets:** High quality, Balanced and Maximum compression.
 - **Manual control:** quality, target file size (KB/MB), percentage reduction, resizing, output format and metadata.

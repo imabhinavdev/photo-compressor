@@ -1,6 +1,12 @@
 package app.photocompressor.ui.batch
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,7 +32,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +42,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,11 +70,17 @@ import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.SaveMode
 import app.photocompressor.ui.components.CompressionOptionsPanel
 import app.photocompressor.ui.components.ReplaceConfirmDialog
+import app.photocompressor.ui.gallery.GalleryAccess
+import app.photocompressor.ui.gallery.GalleryPickerScreen
+import app.photocompressor.ui.gallery.galleryAccess
+import app.photocompressor.ui.gallery.galleryIdOf
+import app.photocompressor.ui.gallery.galleryPermissions
 import app.photocompressor.ui.job.PickerReplaceWarning
 import app.photocompressor.ui.job.SnackbarMessages
 import app.photocompressor.ui.job.rememberNotificationPermissionGate
 import app.photocompressor.ui.job.tryLaunch
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /**
  * CONTRACT (owned by the setup/job UI module): build a batch from repeated Photo Picker selections, "Browse
@@ -101,9 +118,42 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
     val showLaunchError: () -> Unit = {
         scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.flows_error_no_picker)) }
     }
-    // No artificial maximum: the default contract uses the platform's own picker limit.
+    // "Add photos" opens the in-app gallery, which has no selection limit. It needs photo access; without it we fall
+    // back to the system photo picker, which Android caps per pick (usually at 100). Picks add up either way.
+    val context = LocalContext.current
+    var galleryToken by rememberSaveable { mutableStateOf<String?>(null) }
+    var galleryAccessVersion by remember { mutableIntStateOf(0) }
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris: List<Uri> ->
         if (uris.isNotEmpty()) vm.addPhotos(uris)
+        val limit = photoPickerLimit()
+        if (limit != null && uris.size >= limit) {
+            scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = resources.getString(R.string.flows_batch_picker_limit, limit),
+                    actionLabel = resources.getString(R.string.flows_batch_picker_limit_action),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) openAppSettings(context)
+            }
+        }
+    }
+    val launchSystemPicker = {
+        if (!pickPhotos.tryLaunch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))) showLaunchError()
+    }
+    val requestGalleryAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val granted = galleryAccess(context) != GalleryAccess.NONE
+        when {
+            galleryToken != null -> galleryAccessVersion++
+            granted -> galleryToken = UUID.randomUUID().toString()
+            else -> launchSystemPicker()
+        }
+    }
+    val addPhotos = {
+        if (galleryAccess(context) == GalleryAccess.NONE) {
+            if (!requestGalleryAccess.tryLaunch(galleryPermissions())) launchSystemPicker()
+        } else {
+            galleryToken = UUID.randomUUID().toString()
+        }
     }
     val browseFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
         if (uris.isNotEmpty()) vm.addPhotos(uris)
@@ -141,6 +191,25 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
         )
     }
 
+    galleryToken?.let { token ->
+        val alreadyAdded = remember(token) {
+            state.entries.mapNotNullTo(HashSet()) { (it as? BatchEntry.Photo)?.uri?.let(::galleryIdOf) }
+        }
+        GalleryPickerScreen(
+            sessionToken = token,
+            alreadyAdded = alreadyAdded,
+            accessVersion = galleryAccessVersion,
+            onDone = { added, removed ->
+                galleryToken = null
+                if (removed.isNotEmpty()) vm.removePhotos(removed)
+                if (added.isNotEmpty()) vm.addPhotos(added)
+            },
+            onCancel = { galleryToken = null },
+            onRequestAccess = { requestGalleryAccess.tryLaunch(galleryPermissions()) },
+        )
+        return
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -160,7 +229,7 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
                         if (state.settings.save.mode == SaveMode.REPLACE) showReplaceConfirm = true else startWithPermission()
                     },
                     enabled = state.canStart,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
                 ) {
                     when {
                         state.starting -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -180,9 +249,7 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
         ) {
             item(key = "actions", contentType = "actions") {
                 BatchAddActions(
-                    onAddPhotos = {
-                        if (!pickPhotos.tryLaunch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))) showLaunchError()
-                    },
+                    onAddPhotos = addPhotos,
                     onBrowseFiles = { if (!browseFiles.tryLaunch(ImageFormat.INPUT_MIME_TYPES.toTypedArray())) showLaunchError() },
                     onAddFolder = { if (!pickFolder.tryLaunch(null)) showLaunchError() },
                 )
@@ -245,5 +312,19 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** The system photo picker's per-pick maximum, or null where it is unknown (older picker backports). */
+private fun photoPickerLimit(): Int? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) MediaStore.getPickImagesMaxLimit() else null
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No settings screen: nothing else to offer.
     }
 }

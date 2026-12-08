@@ -91,11 +91,11 @@ data class CompressionSettings(
     val outputFormat: OutputFormatChoice = OutputFormatChoice.ORIGINAL,
     val resize: ResizeSpec = ResizeSpec.None,
     val allowUpscale: Boolean = false,
-    val metadata: MetadataPolicy = MetadataPolicy.PRESERVE,
+    val metadata: MetadataPolicy = MetadataPolicy.REMOVE,
     val targetUnmet: TargetUnmetPolicy = TargetUnmetPolicy.SKIP,
     /**
      * Smart Auto / presets only, and only while [resize] is [ResizeSpec.None]: scale very large photos down to a
-     * screen-friendly size (long side ~2048 px for Smart Auto) for much smaller files. User-visible switch,
+     * screen-friendly size (long side 1600 px for Smart Auto, aspect ratio preserved) for much smaller files. User-visible switch,
      * on by default; turn off to always keep the original resolution.
      */
     val smartResize: Boolean = true,

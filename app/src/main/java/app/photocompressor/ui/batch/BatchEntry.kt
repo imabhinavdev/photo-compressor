@@ -2,6 +2,7 @@ package app.photocompressor.ui.batch
 
 import android.net.Uri
 import app.photocompressor.model.SelectedSource
+import app.photocompressor.ui.gallery.galleryIdOf
 import app.photocompressor.ui.job.isPhotoPickerUri
 
 /** One row of the batch selection. [key] (the URI string) is unique and used for de-duplication and list keys. */
@@ -17,7 +18,8 @@ sealed interface BatchEntry {
         val resolved: Boolean,
     ) : BatchEntry {
         override val key: String get() = uri.toString()
-        val isFromPhotoPicker: Boolean get() = isPhotoPickerUri(uri)
+        /** Chosen with the system photo picker or the in-app gallery: read-only, so it can't be replaced. */
+        val isFromPhotoPicker: Boolean get() = isPhotoPickerUri(uri) || galleryIdOf(uri) != null
     }
 
     data class Folder(

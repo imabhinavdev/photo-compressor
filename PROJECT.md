@@ -182,7 +182,7 @@ Store preferences locally. Users must be able to override them for individual co
 - Use a locally persisted, efficient job queue/checkpoint representation if needed for resumable large batches. Do not require a remote database or backend.
 - Suggested baseline: Android 10 (API 29) or newer. Final minimum SDK and current target SDK should be selected during implementation and tested; verify codec and API availability on supported devices.
 9.2 Permissions and Android compatibility
-- Use Android's Photo Picker for individual and multiple selection where available.
+- Use Android's Photo Picker for individual selection. For batches, use an in-app gallery backed by read-only photo access (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE) so selection has no per-pick limit; fall back to the Photo Picker when access is denied.
 - Use the Storage Access Framework or suitable supported APIs for document and accessible folder selection. Request only the access necessary for the user's chosen task.
 - Preserve URI access for background jobs when permitted; if access is temporary or expires, request re-selection or stage inputs safely as needed.
 - Enumerate eligible folder contents efficiently. Do not assume every folder can be accessed or written.

@@ -242,7 +242,8 @@ private fun TargetSizeControl(maxBytes: Long, enabled: Boolean, isBatch: Boolean
                     },
                     enabled = enabled,
                     shape = SegmentedButtonDefaults.itemShape(index, SizeUnit.entries.size),
-                    label = { Text(entry.name) },
+                    icon = {},
+                    label = { Text(entry.name, maxLines = 1) },
                 )
             }
         }

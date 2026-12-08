@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In-app photo gallery (no selection limit) -->
+    <string name="gallery_title">Select photos</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="gallery_add_count">
+        <item quantity="one">Add %1$d photo</item>
+        <item quantity="other">Add %1$d photos</item>
+    </plurals>
+    <string name="gallery_select_all">Select all</string>
+    <string name="gallery_deselect_all">Deselect all</string>
+    <string name="gallery_hint">Tap to select. Long-press and drag to select many at once.</string>
+    <string name="gallery_all_photos">All photos</string>
+    <string name="gallery_unnamed_album">Other</string>
+    <string name="gallery_photo">Photo</string>
+    <string name="gallery_empty">No photos found.</string>
+    <string name="gallery_error">Couldn\'t read your photos. Please try again.</string>
+    <string name="gallery_partial_access">You\'ve allowed access to only some photos.</string>
+    <string name="gallery_manage_access">Change</string>
+</resources>

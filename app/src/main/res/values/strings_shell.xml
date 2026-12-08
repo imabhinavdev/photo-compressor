@@ -195,5 +195,5 @@
     <string name="shell_privacy_body">All processing happens on this device. No internet permission, no accounts, ads, analytics or uploads. Photos are only shared when you choose to.</string>
     <string name="shell_not_ready">This screen isn\'t available yet.</string>
     <string name="shell_smart_resize_title">Reduce resolution for much smaller files</string>
-    <string name="shell_smart_resize_desc">Smart Auto lowers the resolution as needed so files end up small: about 30–50 KB for a 1–2 MB photo and a few hundred KB for large camera photos, keeping good quality. Turn off to keep the original resolution.</string>
+    <string name="shell_smart_resize_desc">Photos are scaled to 1600 px on the long side, full-screen sharp on phones (like WhatsApp HD); the aspect ratio is always kept. Turn off to keep the original resolution.</string>
 </resources>

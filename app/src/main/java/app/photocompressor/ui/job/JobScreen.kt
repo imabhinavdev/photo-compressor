@@ -254,7 +254,11 @@ private fun SingleJobBody(
         when {
             snapshot.status.isActive -> ProgressHeader(snapshot, onCancel = onCancel, cancelEnabled = !busy)
             snapshot.status.isResumable -> ResumableCard(snapshot, busy, onResume = onResume, onStop = onCancel)
-            item == null -> Box(Modifier.padding(24.dp).align(Alignment.CenterHorizontally)) { CircularProgressIndicator() }
+            // The job row and the item rows are separate flows, so the job can report "finished" a moment before
+            // the item's final status arrives. Wait for it instead of rendering a still-PROCESSING item, which
+            // would otherwise fall through to the generic "Couldn't compress this photo" card for a split second.
+            item == null || !item.status.isTerminal ->
+                Box(Modifier.padding(24.dp).align(Alignment.CenterHorizontally)) { CircularProgressIndicator() }
             else -> {
                 pendingCard()
                 SingleResultContent(

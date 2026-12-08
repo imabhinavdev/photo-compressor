@@ -35,6 +35,8 @@
     <string name="flows_batch_title">Compress multiple photos</string>
     <string name="flows_batch_add_photos">Add photos</string>
     <string name="flows_batch_add_folder">Add folder</string>
+    <string name="flows_batch_picker_limit">Android\'s photo picker adds up to %1$d photos at a time. To select any number at once, allow photo access in Settings.</string>
+    <string name="flows_batch_picker_limit_action">Settings</string>
     <string name="flows_batch_already_added">Those photos are already in the list.</string>
     <string name="flows_batch_folder_already_added">That folder is already in the list.</string>
     <string name="flows_batch_folder_access_temporary">Access to this folder couldn\'t be kept permanently. Keep the app open until the job finishes scanning.</string>
@@ -71,12 +73,12 @@
     <string name="flows_replace_picker_title">Some photos can\'t be replaced</string>
     <string name="flows_replace_picker_switch">Save copies instead</string>
     <plurals name="flows_replace_picker_all">
-        <item quantity="one">The photo was chosen with the photo picker, so it can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
-        <item quantity="other">All %1$d photos were chosen with the photo picker, so they can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
+        <item quantity="one">The photo was chosen from your photo library, so it can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
+        <item quantity="other">All %1$d photos were chosen from your photo library, so they can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
     </plurals>
     <plurals name="flows_replace_picker_some">
-        <item quantity="one">%1$d photo was chosen with the photo picker and will be kept unchanged.</item>
-        <item quantity="other">%1$d photos were chosen with the photo picker and will be kept unchanged.</item>
+        <item quantity="one">%1$d photo was chosen from your photo library and will be kept unchanged.</item>
+        <item quantity="other">%1$d photos were chosen from your photo library and will be kept unchanged.</item>
     </plurals>
 
     <!-- Job titles / progress -->
