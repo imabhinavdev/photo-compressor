@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#
+# post-commit: if pre-commit prepared a release, tag, push and publish it.
+# A failure here never undoes the commit; re-run `scripts/publish-release.sh` to retry.
+
+ROOT="$(git rev-parse --show-toplevel)"
+GIT_DIR="$(git rev-parse --absolute-git-dir)"
+
+[[ -f "$GIT_DIR/release-pending" ]] || exit 0
+
+"$ROOT/scripts/publish-release.sh" </dev/null || {
+  printf '\033[1;31m[release]\033[0m Publishing failed. Your commit is safe. Fix the problem above, then run: scripts/publish-release.sh\n' >&2
+}
+exit 0

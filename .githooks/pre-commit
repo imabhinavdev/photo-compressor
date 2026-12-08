@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+#
+# pre-commit: bump the app version, build the release APK, and stage the new version.
+#
+# If the build fails, the version is restored and the commit is aborted.
+# On success, the post-commit hook tags the commit, pushes it, and publishes a GitHub Release
+# with the APK attached (see scripts/publish-release.sh).
+#
+# Controls (environment variables):
+#   SKIP_RELEASE=1         commit normally: no bump, no build, no release
+#   BUMP=patch|minor|major which part of VERSION_NAME to increase (default: patch)
+#   RELEASE_BRANCHES       space-separated branches that produce releases (default: "master main")
+#
+# `git commit --no-verify` also skips everything.
+
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+GIT_DIR="$(git rev-parse --absolute-git-dir)"
+cd "$ROOT"
+
+VERSION_FILE="version.properties"
+MARKER="$GIT_DIR/release-pending"
+ARTIFACT_DIR="$GIT_DIR/release-artifacts"
+APK_SRC="app/build/outputs/apk/release/app-release.apk"
+
+rm -f "$MARKER"
+
+say() { printf '\033[1;36m[release]\033[0m %s\n' "$*"; }
+die() { printf '\033[1;31m[release]\033[0m %s\n' "$*" >&2; exit 1; }
+
+# --- When not to release ------------------------------------------------------------------------
+if [[ "${SKIP_RELEASE:-0}" == "1" ]]; then
+  say "SKIP_RELEASE=1, skipping version bump and release."
+  exit 0
+fi
+
+if [[ -f "$GIT_DIR/MERGE_HEAD" || -f "$GIT_DIR/CHERRY_PICK_HEAD" || -f "$GIT_DIR/REVERT_HEAD" \
+   || -d "$GIT_DIR/rebase-merge" || -d "$GIT_DIR/rebase-apply" ]]; then
+  say "Merge/rebase/cherry-pick in progress, skipping release."
+  exit 0
+fi
+
+BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"
+RELEASE_BRANCHES="${RELEASE_BRANCHES:-master main}"
+if [[ -z "$BRANCH" || " $RELEASE_BRANCHES " != *" $BRANCH "* ]]; then
+  say "Branch '${BRANCH:-detached HEAD}' is not a release branch ($RELEASE_BRANCHES), skipping release."
+  exit 0
+fi
+
+[[ -f "$VERSION_FILE" ]] || die "$VERSION_FILE not found."
+
+# --- Compute the next version -------------------------------------------------------------------
+# Base the bump on the last *committed* version, so an aborted commit does not skip a number.
+read_prop() { grep -E "^$1=" | head -1 | cut -d= -f2- | tr -d '[:space:]'; }
+
+if git cat-file -e "HEAD:$VERSION_FILE" 2>/dev/null; then
+  BASE="$(git show "HEAD:$VERSION_FILE")"
+  OLD_CODE="$(read_prop VERSION_CODE <<<"$BASE")"
+  OLD_NAME="$(read_prop VERSION_NAME <<<"$BASE")"
+  [[ "$OLD_CODE" =~ ^[0-9]+$ ]] || die "VERSION_CODE in HEAD:$VERSION_FILE is not a number."
+  [[ "$OLD_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "VERSION_NAME in HEAD:$VERSION_FILE must look like 1.2.3."
+  IFS=. read -r MAJOR MINOR PATCH <<<"$OLD_NAME"
+  case "${BUMP:-patch}" in
+    major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+    minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+    patch) PATCH=$((PATCH + 1)) ;;
+    *) die "BUMP must be patch, minor or major (got '${BUMP}')." ;;
+  esac
+  NEW_CODE=$((OLD_CODE + 1))
+  NEW_NAME="$MAJOR.$MINOR.$PATCH"
+else
+  # First commit that contains version.properties: release it as written.
+  NEW_CODE="$(read_prop VERSION_CODE <"$VERSION_FILE")"
+  NEW_NAME="$(read_prop VERSION_NAME <"$VERSION_FILE")"
+fi
+
+if git rev-parse -q --verify "refs/tags/v$NEW_NAME" >/dev/null; then
+  die "Tag v$NEW_NAME already exists. Edit $VERSION_FILE (or use BUMP=minor/major) and commit again."
+fi
+
+ORIGINAL_CONTENT="$(cat "$VERSION_FILE")"
+restore_version() { printf '%s\n' "$ORIGINAL_CONTENT" >"$VERSION_FILE"; }
+
+printf 'VERSION_CODE=%s\nVERSION_NAME=%s\n' "$NEW_CODE" "$NEW_NAME" >"$VERSION_FILE"
+say "Version -> $NEW_NAME (code $NEW_CODE)"
+
+# --- Build --------------------------------------------------------------------------------------
+if ! git diff --quiet -- . ":(exclude)$VERSION_FILE"; then
+  say "Warning: you have unstaged changes. The APK is built from your working tree, so it will include them."
+fi
+
+say "Building release APK (this can take a minute)..."
+if ! ./gradlew assembleRelease --console=plain -q </dev/null; then
+  restore_version
+  die "Build failed. Version restored and commit aborted. Fix the build, or commit with SKIP_RELEASE=1."
+fi
+[[ -f "$APK_SRC" ]] || { restore_version; die "Build succeeded but $APK_SRC was not found."; }
+
+mkdir -p "$ARTIFACT_DIR"
+APK_OUT="$ARTIFACT_DIR/PhotoCompressor-v$NEW_NAME.apk"
+cp "$APK_SRC" "$APK_OUT"
+
+git add "$VERSION_FILE"
+
+cat >"$MARKER" <<EOF
+VERSION_NAME=$NEW_NAME
+VERSION_CODE=$NEW_CODE
+APK=$APK_OUT
+BRANCH=$BRANCH
+EOF
+
+say "APK ready: $APK_OUT. It will be published after the commit."
