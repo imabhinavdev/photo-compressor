@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels -->
+    <string name="jobs_channel_progress_name">Compression progress</string>
+    <string name="jobs_channel_progress_description">Shows progress while photos are being compressed.</string>
+    <string name="jobs_channel_results_name">Compression results</string>
+    <string name="jobs_channel_results_description">Tells you when a compression job finishes or stops.</string>
+
+    <!-- Progress notification -->
+    <string name="jobs_notif_title_starting">Preparing to compress…</string>
+    <string name="jobs_notif_title_scanning">Finding photos…</string>
+    <string name="jobs_notif_text_scanning">%1$s · %2$d found so far</string>
+    <string name="jobs_notif_title_running_batch">Compressing photos</string>
+    <string name="jobs_notif_title_running_single">Compressing photo</string>
+    <string name="jobs_notif_text_progress">%1$d of %2$d · %3$d skipped · %4$d failed</string>
+    <string name="jobs_notif_action_cancel">Cancel</string>
+
+    <!-- Final notifications -->
+    <string name="jobs_notif_title_done">Compression finished</string>
+    <string name="jobs_notif_text_done">Done: %1$d compressed, %2$d skipped, %3$d failed</string>
+    <string name="jobs_notif_part_target_not_met">%1$d didn\'t reach the size target</string>
+    <string name="jobs_notif_part_not_replaced">%1$d originals kept unchanged</string>
+    <string name="jobs_notif_part_potential_savings">Compressed copies are %1$s smaller</string>
+    <string name="jobs_notif_part_freed">%1$s freed</string>
+    <string name="jobs_notif_title_interrupted">Compression stopped</string>
+    <string name="jobs_notif_title_paused">Compression paused</string>
+
+    <!-- Job status messages -->
+    <plurals name="jobs_msg_interrupted">
+        <item quantity="one">Android stopped this job before it finished. %d photo remains — tap Resume.</item>
+        <item quantity="other">Android stopped this job before it finished. %d photos remain — tap Resume.</item>
+    </plurals>
+    <plurals name="jobs_msg_unexpected_stop">
+        <item quantity="one">Something went wrong and this job stopped. %d photo remains — tap Resume to try again.</item>
+        <item quantity="other">Something went wrong and this job stopped. %d photos remain — tap Resume to try again.</item>
+    </plurals>
+    <string name="jobs_msg_interrupted_scanning">Android stopped this job while it was still finding photos — tap Resume.</string>
+    <string name="jobs_msg_unexpected_stop_scanning">Something went wrong while finding photos and this job stopped — tap Resume to try again.</string>
+    <string name="jobs_msg_low_storage">Your device is running out of storage. Compression is paused and unfinished files were removed. Free up some space, then tap Resume.</string>
+    <string name="jobs_msg_foreground_unavailable">Android didn\'t allow this job to show its progress notification, so it may be paused while the app is in the background. Keep the app open to finish faster.</string>
+
+    <!-- Item messages -->
+    <string name="jobs_msg_replace_picker">Photos chosen with the photo picker can\'t be replaced. The original was kept — you can save a copy instead.</string>
+    <string name="jobs_msg_replace_unsupported">This photo\'s location doesn\'t allow it to be replaced. The original was kept — you can save a copy instead.</string>
+    <string name="jobs_msg_destination_unavailable">The save location is no longer accessible. Choose a different location and retry.</string>
+    <string name="jobs_msg_folder_inaccessible">This folder can\'t be opened anymore. It may have been moved, or access expired — select it again.</string>
+    <string name="jobs_msg_access_denied">This photo can\'t be opened — it may have been moved, deleted, or access expired. Select it again.</string>
+    <string name="jobs_msg_out_of_memory">There wasn\'t enough memory to process this photo. Try enabling resizing.</string>
+    <string name="jobs_msg_unexpected_item_error">Something went wrong while processing this photo.</string>
+</resources>

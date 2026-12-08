@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="flows_back">Back</string>
+    <string name="flows_cancel">Cancel</string>
+    <string name="flows_done">Done</string>
+    <string name="flows_loading">Loading…</string>
+    <string name="flows_unknown">Unknown</string>
+    <string name="flows_size_unknown">Size unknown</string>
+    <string name="flows_open">Open</string>
+    <string name="flows_share">Share</string>
+    <string name="flows_share_chooser_title">Share photo</string>
+    <string name="flows_resume">Resume</string>
+    <string name="flows_try_again">Try again</string>
+    <string name="flows_browse_files">Browse files</string>
+    <string name="flows_choose_photo">Choose photo</string>
+    <string name="flows_compress_another">Compress another photo</string>
+    <string name="flows_error_no_picker">No app is available to choose photos.</string>
+    <string name="flows_error_no_share">No app is available to share this photo.</string>
+    <string name="flows_error_no_viewer">No app is available to open this.</string>
+    <string name="flows_error_start_failed">Couldn\'t start compression. Please try again.</string>
+
+    <!-- Single setup -->
+    <string name="flows_single_title">Compress a photo</string>
+    <string name="flows_single_empty_title">Choose a photo to compress</string>
+    <string name="flows_single_empty_body">Pick a JPEG, PNG, WebP or HEIC photo. Your original stays unchanged unless you choose to replace it.</string>
+    <string name="flows_single_change_photo">Change photo</string>
+    <string name="flows_single_compress">Compress</string>
+    <string name="flows_single_unreadable">This photo can\'t be compressed.</string>
+    <string name="flows_fact_size">Size: %1$s</string>
+    <string name="flows_fact_dimensions">Dimensions: %1$s</string>
+    <string name="flows_fact_format">Format: %1$s</string>
+
+    <!-- Batch setup -->
+    <string name="flows_batch_title">Compress multiple photos</string>
+    <string name="flows_batch_add_photos">Add photos</string>
+    <string name="flows_batch_add_folder">Add folder</string>
+    <string name="flows_batch_already_added">Those photos are already in the list.</string>
+    <string name="flows_batch_folder_already_added">That folder is already in the list.</string>
+    <string name="flows_batch_folder_access_temporary">Access to this folder couldn\'t be kept permanently. Keep the app open until the job finishes scanning.</string>
+    <string name="flows_batch_folder_row_subtitle">Folder · photos are counted when the job starts</string>
+    <string name="flows_batch_include_subfolders">Include subfolders</string>
+    <string name="flows_batch_remove_item">Remove %1$s</string>
+    <string name="flows_batch_resolving">Reading photo details… %1$d of %2$d</string>
+    <string name="flows_batch_selected_title">Selected</string>
+    <string name="flows_batch_empty">Add photos or a folder to start. There\'s no limit on how many.</string>
+    <string name="flows_batch_size_at_least">At least %1$s</string>
+    <string name="flows_batch_size_total">Total %1$s</string>
+    <string name="flows_batch_size_unknown">Total size unknown</string>
+    <string name="flows_batch_clear_all">Clear all</string>
+    <string name="flows_batch_clear_title">Clear the list?</string>
+    <string name="flows_batch_clear_body">All selected photos and folders will be removed from this list. Your photos aren\'t affected.</string>
+    <string name="flows_batch_clear_confirm">Clear</string>
+    <string name="flows_batch_start">Start</string>
+    <plurals name="flows_batch_photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="flows_batch_size_plus_folders">
+        <item quantity="one">%1$s + %2$d folder</item>
+        <item quantity="other">%1$s + %2$d folders</item>
+    </plurals>
+    <plurals name="flows_batch_start_count">
+        <item quantity="one">Compress %1$d photo</item>
+        <item quantity="other">Compress %1$d photos</item>
+    </plurals>
+    <plurals name="flows_batch_duplicates_skipped">
+        <item quantity="one">%1$d photo was already in the list</item>
+        <item quantity="other">%1$d photos were already in the list</item>
+    </plurals>
+    <string name="flows_replace_picker_title">Some photos can\'t be replaced</string>
+    <string name="flows_replace_picker_switch">Save copies instead</string>
+    <plurals name="flows_replace_picker_all">
+        <item quantity="one">The photo was chosen with the photo picker, so it can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
+        <item quantity="other">All %1$d photos were chosen with the photo picker, so they can\'t be replaced and will be kept unchanged. Use Browse files or Add folder to replace originals.</item>
+    </plurals>
+    <plurals name="flows_replace_picker_some">
+        <item quantity="one">%1$d photo was chosen with the photo picker and will be kept unchanged.</item>
+        <item quantity="other">%1$d photos were chosen with the photo picker and will be kept unchanged.</item>
+    </plurals>
+
+    <!-- Job titles / progress -->
+    <string name="flows_job_title">Compression</string>
+    <string name="flows_job_title_active">Compressing</string>
+    <string name="flows_job_title_interrupted">Stopped</string>
+    <string name="flows_job_title_paused">Paused</string>
+    <string name="flows_job_title_result">Result</string>
+    <string name="flows_job_title_summary">Summary</string>
+    <string name="flows_job_missing">This job no longer exists.</string>
+    <string name="flows_progress_queued">Starting…</string>
+    <string name="flows_progress_single">Compressing your photo…</string>
+    <string name="flows_progress_count">%1$d of %2$d</string>
+    <string name="flows_progress_current">Now: %1$s</string>
+    <string name="flows_progress_scanning_folder">Scanning: %1$s</string>
+    <plurals name="flows_progress_scanning">
+        <item quantity="one">Scanning folders… %1$d photo found</item>
+        <item quantity="other">Scanning folders… %1$d photos found</item>
+    </plurals>
+    <string name="flows_progress_saved_so_far">Potential savings so far: %1$s</string>
+    <string name="flows_progress_reduced_so_far">Reduced so far: %1$s</string>
+    <string name="flows_progress_background_note">You can leave the app — compression continues in the background.</string>
+    <string name="flows_count_compressed">Compressed</string>
+    <string name="flows_count_skipped">Skipped</string>
+    <string name="flows_count_failed">Failed</string>
+    <string name="flows_count_attention">Need attention</string>
+    <string name="flows_count_selected">Selected</string>
+    <string name="flows_count_replaced">Replaced</string>
+    <string name="flows_count_target_not_met">Target not met</string>
+    <string name="flows_count_not_replaced">Not replaced</string>
+    <string name="flows_count_canceled">Canceled</string>
+    <string name="flows_cancel_job">Cancel</string>
+    <string name="flows_stop_job">Stop</string>
+    <string name="flows_cancel_title">Cancel compression?</string>
+    <string name="flows_cancel_body">Photos already compressed are kept. Photos not yet processed are left unchanged.</string>
+    <string name="flows_cancel_confirm">Cancel job</string>
+    <string name="flows_cancel_keep_going">Keep going</string>
+    <string name="flows_interrupted_title">Job stopped before finishing</string>
+    <string name="flows_interrupted_body">Android stopped this job before it finished. Completed photos are saved. Tap Resume to continue with the rest.</string>
+    <string name="flows_paused_title">Paused: low storage</string>
+    <string name="flows_paused_body">There isn\'t enough free space to continue. Completed photos are saved.</string>
+    <string name="flows_paused_hint">Free up some space on your device, then tap Resume.</string>
+    <plurals name="flows_remaining">
+        <item quantity="one">%1$d photo remaining (%2$d done)</item>
+        <item quantity="other">%1$d photos remaining (%2$d done)</item>
+    </plurals>
+
+    <!-- Results -->
+    <string name="flows_label_original">Original</string>
+    <string name="flows_label_compressed">Compressed</string>
+    <string name="flows_label_saved_to">Saved to</string>
+    <string name="flows_label_space_freed">Space freed</string>
+    <string name="flows_label_notes">• %1$s</string>
+    <string name="flows_original_unchanged">Your original photo is unchanged.</string>
+    <string name="flows_result_copy_saved">Smaller copy saved — your original is unchanged</string>
+    <string name="flows_result_replaced">Original replaced with the compressed version</string>
+    <string name="flows_result_new_format_saved">Saved in a new format — the original still exists</string>
+    <string name="flows_result_saved_new_file">Saved as a new file</string>
+    <string name="flows_result_closest_saved">Closest result saved — the size target wasn\'t met</string>
+    <string name="flows_result_smaller_by">%1$s smaller (%2$s)</string>
+    <string name="flows_result_larger">%1$s larger than the original</string>
+    <string name="flows_result_space_freed">%1$s freed (%2$s)</string>
+    <string name="flows_result_potential_note">Potential savings: the copy is smaller, but no space is freed until you delete the original.</string>
+    <string name="flows_result_potential_note_pending">The original still exists. Space is freed only after you delete it.</string>
+    <string name="flows_skipped_title">Skipped</string>
+    <string name="flows_skipped_optimized_title">Already optimized</string>
+    <string name="flows_skipped_optimized_body">This photo couldn\'t be made smaller without visible quality loss, so it was left as it is.</string>
+    <string name="flows_single_canceled_title">Canceled</string>
+    <string name="flows_single_canceled_body">Compression was canceled. Your photo is unchanged.</string>
+    <string name="flows_problem_failed_title">Couldn\'t compress this photo</string>
+    <string name="flows_problem_target_title">Size target not met</string>
+    <string name="flows_problem_not_replaced_title">Original not replaced</string>
+    <string name="flows_keep_closest_one">Keep closest result</string>
+    <string name="flows_save_copy_instead">Save a copy instead</string>
+    <string name="flows_retry_with_settings">Change settings</string>
+    <string name="flows_adjust_title">Try different settings</string>
+    <string name="flows_adjust_settings">Adjust settings</string>
+    <string name="flows_open_saved">Open saved photo</string>
+    <string name="flows_open_folder">Open folder</string>
+    <string name="flows_row_smaller">%1$s smaller</string>
+    <string name="flows_row_larger">%1$s larger</string>
+    <string name="flows_row_already_optimized">Already optimized</string>
+
+    <!-- Batch summary -->
+    <string name="flows_summary_done">Compression complete</string>
+    <string name="flows_summary_canceled">Compression canceled</string>
+    <string name="flows_summary_canceled_body">Completed photos were kept. The rest were left unchanged.</string>
+    <string name="flows_summary_original_total">Original total</string>
+    <string name="flows_summary_output_total">Compressed total</string>
+    <string name="flows_summary_potential">Potential savings: %1$s (%2$s)</string>
+    <string name="flows_summary_potential_note">These are smaller copies — no space is freed until originals are deleted.</string>
+    <string name="flows_summary_reduction">Reduced by %1$s (%2$s)</string>
+    <string name="flows_summary_larger">Outputs are %1$s larger in total</string>
+    <string name="flows_summary_freed">Space freed: %1$s</string>
+    <string name="flows_summary_no_outputs">No compressed files were saved.</string>
+    <string name="flows_filter_all">All</string>
+    <string name="flows_filter_done">Compressed</string>
+    <string name="flows_filter_skipped">Skipped</string>
+    <string name="flows_filter_failed">Failed</string>
+    <string name="flows_filter_target_not_met">Target not met</string>
+    <string name="flows_filter_not_replaced">Not replaced</string>
+    <string name="flows_filter_canceled">Canceled</string>
+    <string name="flows_filter_in_progress">In progress</string>
+    <plurals name="flows_retry_failed">
+        <item quantity="one">Retry %1$d photo</item>
+        <item quantity="other">Retry %1$d photos</item>
+    </plurals>
+    <plurals name="flows_save_copies_instead">
+        <item quantity="one">Save %1$d copy instead</item>
+        <item quantity="other">Save %1$d copies instead</item>
+    </plurals>
+    <plurals name="flows_keep_closest">
+        <item quantity="one">Keep %1$d closest result</item>
+        <item quantity="other">Keep %1$d closest results</item>
+    </plurals>
+
+    <!-- Pending deletions -->
+    <plurals name="flows_pending_title">
+        <item quantity="one">%1$d original still exists</item>
+        <item quantity="other">%1$d originals still exist</item>
+    </plurals>
+    <plurals name="flows_pending_body">
+        <item quantity="one">%1$d photo was converted to a new format and saved as a new file. Its original is still on your device.</item>
+        <item quantity="other">%1$d photos were converted to a new format and saved as new files. Their originals are still on your device.</item>
+    </plurals>
+    <plurals name="flows_pending_delete">
+        <item quantity="one">Delete %1$d original</item>
+        <item quantity="other">Delete %1$d originals</item>
+    </plurals>
+    <string name="flows_pending_keep">Keep originals</string>
+    <plurals name="flows_delete_title">
+        <item quantity="one">Delete %1$d original?</item>
+        <item quantity="other">Delete %1$d originals?</item>
+    </plurals>
+    <plurals name="flows_delete_body">
+        <item quantity="one">The original photo will be permanently deleted. This can\'t be undone.</item>
+        <item quantity="other">%1$d original photos will be permanently deleted. This can\'t be undone.</item>
+    </plurals>
+    <string name="flows_delete_confirm">Delete</string>
+    <plurals name="flows_msg_originals_deleted">
+        <item quantity="one">%1$d original deleted</item>
+        <item quantity="other">%1$d originals deleted</item>
+    </plurals>
+    <string name="flows_msg_cancel_failed">Couldn\'t cancel the job.</string>
+    <string name="flows_msg_delete_failed">Couldn\'t delete the originals.</string>
+    <string name="flows_msg_keep_failed">Couldn\'t update the job.</string>
+    <string name="flows_msg_resume_failed">Couldn\'t resume the job.</string>
+    <string name="flows_msg_retry_failed">Couldn\'t retry. Please try again.</string>
+
+    <!-- Comparison -->
+    <string name="flows_compare_before">Before</string>
+    <string name="flows_compare_after">After</string>
+    <string name="flows_compare_before_unavailable">The original can\'t be shown.</string>
+    <string name="flows_compare_after_unavailable">The compressed photo can\'t be shown.</string>
+    <string name="flows_compare_replaced_note">The original was replaced, so only the compressed version can be shown.</string>
+    <string name="flows_compare_description">Before and after comparison</string>
+    <string name="flows_compare_hint">Drag the divider to compare. Pinch to zoom.</string>
+    <string name="flows_compare_slider">Comparison divider</string>
+    <string name="flows_compare_slider_state">%1$d%% original</string>
+
+    <!-- Statuses -->
+    <string name="flows_status_pending">Waiting</string>
+    <string name="flows_status_processing">Compressing</string>
+    <string name="flows_status_compressed">Compressed</string>
+    <string name="flows_status_replaced">Replaced</string>
+    <string name="flows_status_skipped">Skipped</string>
+    <string name="flows_status_target_not_met">Target not met</string>
+    <string name="flows_status_not_replaced">Not replaced</string>
+    <string name="flows_status_failed">Failed</string>
+    <string name="flows_status_canceled">Canceled</string>
+
+    <!-- Reasons -->
+    <string name="flows_reason_already_optimized">Already optimized</string>
+    <string name="flows_reason_unsupported">Unsupported format</string>
+    <string name="flows_reason_animated">Animated images aren\'t supported</string>
+    <string name="flows_reason_corrupt">Damaged or unreadable image</string>
+    <string name="flows_reason_too_large">Too large to process</string>
+    <string name="flows_reason_access_denied">Access lost</string>
+    <string name="flows_reason_offline">Not available offline</string>
+    <string name="flows_reason_format_unavailable">Format not supported on this device</string>
+    <string name="flows_reason_target_unreachable">Size target couldn\'t be reached</string>
+    <string name="flows_reason_storage">Not enough storage</string>
+    <string name="flows_reason_destination">Save location unavailable</string>
+    <string name="flows_reason_replace_not_supported">Can\'t replace this photo</string>
+    <string name="flows_reason_replace_denied">Permission to replace was denied</string>
+    <string name="flows_reason_not_smaller">Wouldn\'t be smaller</string>
+    <string name="flows_reason_out_of_memory">Not enough memory</string>
+    <string name="flows_reason_unknown">Something went wrong</string>
+
+    <!-- Suggestions -->
+    <string name="flows_suggest_resize">Try allowing a smaller resolution.</string>
+    <string name="flows_suggest_format">Try a different output format, such as JPEG or WebP.</string>
+    <string name="flows_suggest_target">Try a larger target size, or keep the closest result.</string>
+    <string name="flows_suggest_not_smaller">Try a lower quality or a different format.</string>
+    <string name="flows_suggest_reselect">Select the photo again to restore access.</string>
+    <string name="flows_suggest_offline">Make the photo available offline in its app, then try again.</string>
+    <string name="flows_suggest_storage">Free up some storage, then try again.</string>
+    <string name="flows_suggest_destination">Choose a different save location.</string>
+    <string name="flows_suggest_copy">Save a copy instead — your original stays unchanged.</string>
+    <string name="flows_suggest_other_photo">Try another photo.</string>
+</resources>

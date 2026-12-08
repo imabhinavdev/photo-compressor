@@ -1,0 +1,215 @@
+package app.photocompressor.ui.job
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.photocompressor.R
+import app.photocompressor.model.JobKind
+import app.photocompressor.model.JobSnapshot
+import app.photocompressor.model.JobStatus
+import app.photocompressor.model.SaveMode
+import app.photocompressor.ui.components.Fmt
+
+/**
+ * Live progress for an active job. Reads only the aggregate [snapshot] so ticks never touch the item list.
+ */
+@Composable
+fun ProgressHeader(snapshot: JobSnapshot, onCancel: () -> Unit, cancelEnabled: Boolean, modifier: Modifier = Modifier) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val scanning = snapshot.status == JobStatus.SCANNING
+            val title = when {
+                scanning -> pluralStringResource(R.plurals.flows_progress_scanning, snapshot.total, snapshot.total)
+                snapshot.status == JobStatus.QUEUED -> stringResource(R.string.flows_progress_queued)
+                snapshot.kind == JobKind.SINGLE -> stringResource(R.string.flows_progress_single)
+                else -> stringResource(R.string.flows_progress_count, snapshot.processed, snapshot.total)
+            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
+            )
+            if (scanning || snapshot.total == 0 || snapshot.kind == JobKind.SINGLE) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                val progress = snapshot.processed.toFloat() / snapshot.total
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            }
+            snapshot.currentItemName?.let {
+                Text(
+                    stringResource(if (scanning) R.string.flows_progress_scanning_folder else R.string.flows_progress_current, it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (snapshot.kind == JobKind.BATCH) {
+                ProgressCounts(snapshot)
+                if (snapshot.comparableOriginalBytes > 0) {
+                    Text(
+                        savingsSoFarText(snapshot),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.flows_progress_background_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onCancel, enabled = cancelEnabled, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.flows_cancel_job))
+            }
+        }
+    }
+}
+
+@Composable
+private fun savingsSoFarText(snapshot: JobSnapshot): String {
+    val saved = snapshot.potentialSavedBytes
+    val res = if (snapshot.settings.save.mode == SaveMode.REPLACE) R.string.flows_progress_reduced_so_far
+    else R.string.flows_progress_saved_so_far
+    return stringResource(res, Fmt.bytes(saved))
+}
+
+@Composable
+private fun ProgressCounts(snapshot: JobSnapshot) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        CountLabel(stringResource(R.string.flows_count_compressed), snapshot.compressed + snapshot.replaced)
+        CountLabel(stringResource(R.string.flows_count_skipped), snapshot.skipped)
+        CountLabel(stringResource(R.string.flows_count_failed), snapshot.failed)
+        val attention = snapshot.targetNotMet + snapshot.notReplaced
+        if (attention > 0) CountLabel(stringResource(R.string.flows_count_attention), attention)
+    }
+}
+
+@Composable
+private fun CountLabel(label: String, value: Int) {
+    Column {
+        Text(value.toString(), style = MaterialTheme.typography.titleLarge)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun CancelJobDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.flows_cancel_title)) },
+        text = { Text(stringResource(R.string.flows_cancel_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.flows_cancel_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.flows_cancel_keep_going)) } },
+    )
+}
+
+/** PAUSED_LOW_STORAGE / INTERRUPTED: explains why, how many remain, and offers Resume. Never shown as done. */
+@Composable
+fun ResumableCard(
+    snapshot: JobSnapshot,
+    busy: Boolean,
+    onResume: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val paused = snapshot.status == JobStatus.PAUSED_LOW_STORAGE
+    Card(
+        modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(if (paused) R.string.flows_paused_title else R.string.flows_interrupted_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                snapshot.statusMessage?.takeIf { it.isNotBlank() }
+                    ?: stringResource(if (paused) R.string.flows_paused_body else R.string.flows_interrupted_body),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            val remaining = snapshot.pending + snapshot.processing
+            Text(
+                pluralStringResource(R.plurals.flows_remaining, remaining, remaining, snapshot.processed),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (paused) {
+                Text(stringResource(R.string.flows_paused_hint), style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = onStop, enabled = !busy) { Text(stringResource(R.string.flows_stop_job)) }
+                Button(onClick = onResume, enabled = !busy) { Text(stringResource(R.string.flows_resume)) }
+            }
+        }
+    }
+}
+
+/** Converted originals awaiting explicit deletion (REPLACE mode with a format change). */
+@Composable
+fun PendingDeletionCard(count: Int, busy: Boolean, onDelete: () -> Unit, onKeep: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                pluralStringResource(R.plurals.flows_pending_title, count, count),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(pluralStringResource(R.plurals.flows_pending_body, count, count), style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = onKeep, enabled = !busy) { Text(stringResource(R.string.flows_pending_keep)) }
+                Button(onClick = onDelete, enabled = !busy) {
+                    Text(pluralStringResource(R.plurals.flows_pending_delete, count, count))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ConfirmDeleteOriginalsDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pluralStringResource(R.plurals.flows_delete_title, count, count)) },
+        text = { Text(pluralStringResource(R.plurals.flows_delete_body, count, count)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.flows_delete_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.flows_cancel)) } },
+    )
+}

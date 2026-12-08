@@ -1,0 +1,101 @@
+package app.photocompressor.ui.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.photocompressor.R
+import app.photocompressor.model.SaveDestination
+import app.photocompressor.model.SaveMode
+import app.photocompressor.model.SaveSettings
+
+/** Save mode (copies by default, replacement as an explained opt-in) and destination. */
+@Composable
+internal fun SaveSection(save: SaveSettings, onChange: (SaveSettings) -> Unit, isBatch: Boolean) {
+    SectionCard(title = stringResource(R.string.shell_save_title)) {
+        RadioGroup {
+            RadioOptionRow(
+                title = stringResource(R.string.shell_save_copy),
+                description = stringResource(R.string.shell_save_copy_desc),
+                selected = save.mode == SaveMode.COPY,
+                onClick = { onChange(save.copy(mode = SaveMode.COPY)) },
+            )
+            RadioOptionRow(
+                title = stringResource(R.string.shell_save_replace),
+                description = stringResource(
+                    if (isBatch) R.string.shell_save_replace_desc_batch else R.string.shell_save_replace_desc_single,
+                ),
+                selected = save.mode == SaveMode.REPLACE,
+                onClick = { onChange(save.copy(mode = SaveMode.REPLACE)) },
+            )
+        }
+        if (save.mode == SaveMode.REPLACE) {
+            InfoNote(stringResource(R.string.shell_save_replace_warning), tone = NoteTone.WARNING)
+        }
+
+        Text(
+            stringResource(
+                if (save.mode == SaveMode.COPY) R.string.shell_destination_title
+                else R.string.shell_destination_title_replace,
+            ),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        DestinationOptions(
+            destination = save.destination,
+            onDestinationChange = { onChange(save.copy(destination = it)) },
+        )
+    }
+}
+
+/**
+ * Album ("Pictures/Compressed Photos") or a custom folder chosen with the system folder picker.
+ * Choosing "Custom folder" without a folder opens the picker; cancelling keeps the current destination.
+ * Shared with the settings screen.
+ */
+@Composable
+internal fun DestinationOptions(destination: SaveDestination, onDestinationChange: (SaveDestination) -> Unit) {
+    var pickError by rememberSaveable { mutableStateOf(false) }
+    val pickFolder = rememberFolderPicker(
+        onPicked = {
+            pickError = false
+            onDestinationChange(it)
+        },
+        onError = { pickError = true },
+    )
+    val folder = destination as? SaveDestination.Folder
+    RadioGroup {
+        RadioOptionRow(
+            title = stringResource(R.string.shell_destination_album),
+            description = stringResource(R.string.shell_destination_album_desc, SaveDestination.ALBUM_NAME),
+            selected = destination == SaveDestination.Album,
+            onClick = { onDestinationChange(SaveDestination.Album) },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_destination_folder),
+            description = folder?.displayName ?: stringResource(R.string.shell_destination_folder_none),
+            selected = folder != null,
+            onClick = { if (folder == null) pickFolder() },
+            trailing = {
+                TextButton(onClick = pickFolder) {
+                    Text(
+                        stringResource(
+                            if (folder == null) R.string.shell_destination_choose else R.string.shell_destination_change,
+                        ),
+                    )
+                }
+            },
+        )
+    }
+    if (pickError) {
+        InfoNote(stringResource(R.string.shell_destination_error), tone = NoteTone.WARNING)
+    }
+}

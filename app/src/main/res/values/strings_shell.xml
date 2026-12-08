@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="shell_back">Back</string>
+    <string name="shell_cancel">Cancel</string>
+    <string name="shell_state_expanded">Expanded</string>
+    <string name="shell_state_collapsed">Collapsed</string>
+    <string name="shell_thumbnail_error">Preview not available</string>
+    <string name="shell_px">px</string>
+
+    <!-- Home -->
+    <string name="shell_home_tagline">Make photos smaller while keeping them looking their best.</string>
+    <string name="shell_home_single">Compress a photo</string>
+    <string name="shell_home_single_desc">Pick one photo and see how much space you can save.</string>
+    <string name="shell_home_batch">Compress multiple photos</string>
+    <string name="shell_home_batch_desc">Pick as many photos as you like, or a whole folder.</string>
+    <string name="shell_home_footer">Works offline · Free · No ads</string>
+    <string name="shell_home_resume_failed">Couldn\'t resume the job. Open it to try again.</string>
+    <string name="shell_recent_title">Recent</string>
+    <string name="shell_recent_open">Open</string>
+    <string name="shell_recent_scanning">Looking for photos in the folder…</string>
+    <string name="shell_recent_active_single">Compressing a photo</string>
+    <string name="shell_recent_active_batch">Compressing photos</string>
+    <string name="shell_recent_starting">Starting…</string>
+    <string name="shell_recent_progress">%1$d of %2$d · %3$d skipped · %4$d failed</string>
+    <plurals name="shell_recent_found">
+        <item quantity="one">%d photo found so far</item>
+        <item quantity="other">%d photos found so far</item>
+    </plurals>
+    <string name="shell_recent_interrupted">Stopped before finishing</string>
+    <string name="shell_recent_paused_storage">Paused: storage is almost full</string>
+    <string name="shell_recent_done_of">%1$d of %2$d photos done</string>
+    <string name="shell_recent_resume">Resume</string>
+    <string name="shell_recent_last_done">Last job finished</string>
+    <string name="shell_recent_last_canceled">Last job canceled</string>
+    <string name="shell_recent_counts">%1$d compressed · %2$d skipped · %3$d failed</string>
+    <plurals name="shell_recent_attention">
+        <item quantity="one">%d photo needs attention</item>
+        <item quantity="other">%d photos need attention</item>
+    </plurals>
+    <string name="shell_recent_smaller">Compressed versions are %1$s smaller (%2$s)</string>
+    <string name="shell_recent_freed">%1$s freed on this device</string>
+
+    <!-- Options panel: mode -->
+    <string name="shell_mode_title">Compression</string>
+    <string name="shell_mode_smart">Smart Auto</string>
+    <string name="shell_mode_preset">Preset</string>
+    <string name="shell_mode_manual">Manual</string>
+    <string name="shell_mode_smart_explain">Smart Auto: picks settings per photo for the smallest file that still looks good, and skips photos that can\'t get smaller.</string>
+    <string name="shell_mode_preset_explain">Presets: choose how much to favor quality or file size. Full resolution is kept unless you turn on resizing.</string>
+    <string name="shell_mode_manual_explain">Manual: choose a quality level or a size goal yourself.</string>
+    <string name="shell_smart_png_note">PNG photos are only optimized without any quality loss, so savings may be small.</string>
+    <string name="shell_preset_title">Preset</string>
+    <string name="shell_preset_high">High quality</string>
+    <string name="shell_preset_high_desc">Keeps the most detail, with moderate savings.</string>
+    <string name="shell_preset_balanced">Balanced</string>
+    <string name="shell_preset_balanced_desc">Good quality with noticeably smaller files.</string>
+    <string name="shell_preset_max">Maximum compression</string>
+    <string name="shell_preset_max_desc">Smallest files. Quality loss may be noticeable.</string>
+    <string name="shell_preset_max_warning">Maximum compression can visibly reduce quality, especially in fine detail and smooth gradients. PNG images may be reduced to 256 colors.</string>
+
+    <!-- Options panel: manual -->
+    <string name="shell_manual_title">Manual settings</string>
+    <string name="shell_manual_unavailable_png_output">PNG is lossless: it has no quality setting and can\'t be squeezed to a chosen size. Photos will be optimized without quality loss. To use these controls, choose JPEG or WebP under Advanced → Output format.</string>
+    <string name="shell_manual_unavailable_png_sources">Your photos are PNG, which is lossless and stays PNG: there is no quality setting or size target. They will be optimized without quality loss. To use these controls, choose JPEG or WebP under Advanced → Output format.</string>
+    <string name="shell_manual_partial_png">PNG photos stay PNG and are optimized without quality loss; these settings apply to the other photos.</string>
+    <string name="shell_objective_quality">Quality</string>
+    <string name="shell_objective_quality_desc">Set the quality level directly.</string>
+    <string name="shell_objective_target">Target size</string>
+    <string name="shell_objective_target_desc">A maximum file size for each photo.</string>
+    <string name="shell_objective_reduction">Size reduction</string>
+    <string name="shell_objective_reduction_desc">Make each photo smaller by a percentage.</string>
+    <string name="shell_quality_value">Quality: %1$d%%</string>
+    <string name="shell_quality_caption_high">High quality. Differences are usually hard to see.</string>
+    <string name="shell_quality_caption_medium">Good quality with smaller files. Fine detail may soften slightly.</string>
+    <string name="shell_quality_caption_low">Low quality: visible loss such as blur and blocky areas is likely.</string>
+    <string name="shell_target_label">Maximum size</string>
+    <string name="shell_target_error_empty">Enter a size</string>
+    <string name="shell_target_error_number">Enter a number, for example 500</string>
+    <string name="shell_target_error_range">Enter a size between 1 KB and 1024 MB</string>
+    <string name="shell_target_error_keeping">%1$s. Using %2$s until corrected.</string>
+    <string name="shell_target_explain_single">Quality is lowered only as much as needed. The resolution is kept unless you turn on resizing.</string>
+    <string name="shell_target_explain_batch">Applied to each photo separately. Quality is lowered only as much as needed; the resolution is kept unless you turn on resizing.</string>
+    <string name="shell_reduction_value">Make it %1$d%% smaller</string>
+    <string name="shell_reduction_explain_single">Relative to the original file size. Very large reductions may not be possible without resizing.</string>
+    <string name="shell_reduction_explain_batch">Applied to each photo separately, relative to its own size. Very large reductions may not be possible without resizing.</string>
+    <string name="shell_unmet_title">If the target can\'t be met</string>
+    <string name="shell_unmet_skip">Skip the photo</string>
+    <string name="shell_unmet_skip_desc">Nothing is saved; you\'ll see the closest size that was possible.</string>
+    <string name="shell_unmet_closest">Keep the closest result</string>
+    <string name="shell_unmet_closest_desc">Saves the smallest version found (if smaller than the original), marked as not meeting the target.</string>
+
+    <!-- Options panel: advanced -->
+    <string name="shell_advanced_title">Advanced</string>
+    <string name="shell_summary_resize_none">Original size</string>
+    <string name="shell_summary_resize_percent">%1$d%% size</string>
+    <string name="shell_summary_resize_max">Max %1$s × %2$s</string>
+    <string name="shell_summary_resize_exact">%1$s</string>
+    <string name="shell_summary_format_original">Automatic format</string>
+    <string name="shell_summary_metadata_keep">Keep metadata</string>
+    <string name="shell_summary_metadata_remove">Remove metadata</string>
+    <string name="shell_resize_title">Resize</string>
+    <string name="shell_resize_none">Keep original size</string>
+    <string name="shell_resize_none_desc">Full resolution (recommended)</string>
+    <string name="shell_resize_percent">By percentage</string>
+    <string name="shell_resize_max">Maximum width and height</string>
+    <string name="shell_resize_exact">Exact size</string>
+    <string name="shell_resize_percent_value">%1$d%% of the original width and height</string>
+    <string name="shell_resize_max_desc">Larger photos are scaled down to fit. The shape of the photo is kept. Leave a side empty for no limit.</string>
+    <string name="shell_max_width">Max width</string>
+    <string name="shell_max_height">Max height</string>
+    <string name="shell_max_both_blank">Enter a width, a height, or both.</string>
+    <string name="shell_exact_width">Width</string>
+    <string name="shell_exact_height">Height</string>
+    <string name="shell_dimension_error">Enter 1 to %1$d</string>
+    <string name="shell_keep_aspect">Keep aspect ratio</string>
+    <string name="shell_keep_aspect_on">Fits inside this size without stretching.</string>
+    <string name="shell_keep_aspect_off">Photos are stretched to exactly this size and may look distorted.</string>
+    <string name="shell_never_enlarge">Never enlarge</string>
+    <string name="shell_never_enlarge_desc">Photos already smaller than this keep their size.</string>
+    <string name="shell_resize_note">Resizing reduces the number of pixels. The original photos are not changed when saving copies.</string>
+    <string name="shell_format_title">Output format</string>
+    <string name="shell_format_original">Original (automatic)</string>
+    <string name="shell_format_original_desc">Keeps each photo\'s format when possible.</string>
+    <string name="shell_format_jpeg_desc">Works everywhere. No transparency.</string>
+    <string name="shell_format_png_desc">Lossless, usually larger. Best for screenshots and graphics.</string>
+    <string name="shell_format_webp_desc">Small files and keeps transparency.</string>
+    <string name="shell_format_heic_desc">Very small files; some older apps can\'t open them.</string>
+    <string name="shell_format_heic_unsupported">Not supported on this device</string>
+    <string name="shell_format_heic_selected_unsupported">HEIC can\'t be saved on this device. Choose another format, such as JPEG or WebP.</string>
+    <string name="shell_format_transparency_manual">%1$s can\'t store transparency. Transparent areas in PNG or WebP photos will be filled with white.</string>
+    <string name="shell_format_transparency_auto">%1$s can\'t store transparency. Photos with transparent areas will be skipped to keep them intact; choose WebP or PNG to compress them.</string>
+    <string name="shell_format_heic_sources_blocked">HEIC photos can\'t be saved as HEIC on this device, so they will be skipped. Choose JPEG or WebP to compress them.</string>
+    <string name="shell_format_png_note">PNG is lossless: quality and size settings don\'t apply, and photos may get larger when converted from JPEG.</string>
+    <string name="shell_metadata_title">Photo metadata</string>
+    <string name="shell_metadata_keep">Keep metadata</string>
+    <string name="shell_metadata_keep_desc">Keeps date, camera and location details when the format allows.</string>
+    <string name="shell_metadata_remove">Remove personal metadata</string>
+    <string name="shell_metadata_remove_desc">Removes location, camera info and other details. Photos still display the right way up.</string>
+
+    <!-- Options panel: save -->
+    <string name="shell_save_title">Save</string>
+    <string name="shell_save_copy">Save as new copies</string>
+    <string name="shell_save_copy_desc">Recommended. Your original photos stay untouched.</string>
+    <string name="shell_save_replace">Replace original photo</string>
+    <string name="shell_save_replace_desc_single">Overwrites the original with the compressed version.</string>
+    <string name="shell_save_replace_desc_batch">Overwrites the originals with the compressed versions.</string>
+    <string name="shell_save_replace_warning">Replacing may permanently discard original quality and metadata. Photos chosen with the photo picker can\'t be replaced: use Browse files or a folder instead. Photos that can\'t be replaced safely are kept unchanged and reported.</string>
+    <string name="shell_destination_title">Save to</string>
+    <string name="shell_destination_title_replace">Where to save photos that change format or can\'t be replaced</string>
+    <string name="shell_destination_album">Compressed Photos album</string>
+    <string name="shell_destination_album_desc">Pictures/%1$s</string>
+    <string name="shell_destination_folder">Custom folder</string>
+    <string name="shell_destination_folder_none">No folder chosen</string>
+    <string name="shell_destination_choose">Choose</string>
+    <string name="shell_destination_change">Change</string>
+    <string name="shell_destination_error">Couldn\'t get access to that folder. Please choose another one.</string>
+    <string name="shell_folder_root_name">Device storage</string>
+
+    <!-- Replace confirmation -->
+    <plurals name="shell_replace_dialog_title">
+        <item quantity="one">Replace the original photo?</item>
+        <item quantity="other">Replace %d original photos?</item>
+    </plurals>
+    <plurals name="shell_replace_dialog_body">
+        <item quantity="one">%d original photo will be overwritten with its compressed version.</item>
+        <item quantity="other">%d original photos will be overwritten with their compressed versions.</item>
+    </plurals>
+    <string name="shell_replace_dialog_permanent">This can permanently discard original quality and metadata. It can\'t be undone.</string>
+    <string name="shell_replace_dialog_converted">If a photo changes format, the new file is saved separately and its original is only deleted after you confirm again.</string>
+    <string name="shell_replace_dialog_safety">An original is only changed after its compressed version has been checked. Photos that can\'t be replaced safely are kept.</string>
+    <plurals name="shell_replace_dialog_confirm">
+        <item quantity="one">Replace %d photo</item>
+        <item quantity="other">Replace %d photos</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="shell_settings_title">Settings</string>
+    <string name="shell_settings_defaults_intro">These defaults are used for new compressions. You can change them each time before starting.</string>
+    <string name="shell_settings_mode_title">Preferred compression</string>
+    <string name="shell_settings_manual_desc">Use a quality level you choose.</string>
+    <string name="shell_settings_manual_target">Default target: %1$s per photo</string>
+    <string name="shell_settings_manual_reduction">Default: make each photo %1$d%% smaller</string>
+    <string name="shell_settings_destination_title">Default save location</string>
+    <string name="shell_settings_destination_subtitle">New compressed copies are saved here. Replacing originals is never a default; it can be chosen for a single compression.</string>
+    <string name="shell_theme_title">Theme</string>
+    <string name="shell_theme_system">System default</string>
+    <string name="shell_theme_light">Light</string>
+    <string name="shell_theme_dark">Dark</string>
+    <string name="shell_about_title">About</string>
+    <string name="shell_about_version">Version %1$s</string>
+    <string name="shell_about_version_unknown">Version unknown</string>
+    <string name="shell_about_body">Reduces the storage your photos take while keeping as much visual quality as possible. Compress one photo or as many as you like, save smaller copies or replace originals with your consent. Free, with no limits.</string>
+    <string name="shell_privacy_title">Privacy</string>
+    <string name="shell_privacy_body">All processing happens on this device. No internet permission, no accounts, ads, analytics or uploads. Photos are only shared when you choose to.</string>
+    <string name="shell_not_ready">This screen isn\'t available yet.</string>
+    <string name="shell_smart_resize_title">Reduce resolution for much smaller files</string>
+    <string name="shell_smart_resize_desc">Smart Auto lowers the resolution as needed so files end up small: about 30–50 KB for a 1–2 MB photo and a few hundred KB for large camera photos, keeping good quality. Turn off to keep the original resolution.</string>
+</resources>
