@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.photocompressor.PhotoCompressorApp
 import app.photocompressor.R
+import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.SaveMode
 import app.photocompressor.ui.components.CompressionOptionsPanel
@@ -106,8 +107,21 @@ fun SingleSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
         if (!browseFiles.tryLaunch(ImageFormat.INPUT_MIME_TYPES.toTypedArray())) showLaunchError()
     }
 
+    // A single photo shared from another app replaces the selection (several go to the batch screen instead).
+    LaunchedEffect(vm) {
+        SharedPhotoInbox.pending.collect { pending ->
+            if (pending.size == 1) {
+                SharedPhotoInbox.take().firstOrNull()?.let {
+                    vm.markAutoPickerDone()
+                    vm.select(it)
+                }
+            }
+        }
+    }
+
     // Open the picker straight away on first entry only (not after rotation or process recreation).
     LaunchedEffect(Unit) {
+        if (SharedPhotoInbox.pending.value.isNotEmpty()) return@LaunchedEffect
         if (!vm.autoPickerDone && state.source == null && state.details == null) {
             vm.markAutoPickerDone()
             launchPicker()

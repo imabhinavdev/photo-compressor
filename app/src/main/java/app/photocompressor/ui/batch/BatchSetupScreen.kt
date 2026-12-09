@@ -66,6 +66,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.photocompressor.PhotoCompressorApp
 import app.photocompressor.R
+import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.SaveMode
 import app.photocompressor.ui.components.CompressionOptionsPanel
@@ -114,6 +115,10 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
 
     SnackbarMessages(vm.messages, snackbarHostState)
     LaunchedEffect(vm) { vm.jobStarted.collect { currentOnJobStarted(it) } }
+    // Photos shared from another app are added to the selection.
+    LaunchedEffect(vm) {
+        SharedPhotoInbox.pending.collect { if (it.isNotEmpty()) vm.addPhotos(SharedPhotoInbox.take()) }
+    }
 
     val showLaunchError: () -> Unit = {
         scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.flows_error_no_picker)) }

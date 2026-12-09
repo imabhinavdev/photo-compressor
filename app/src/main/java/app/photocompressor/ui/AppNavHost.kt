@@ -117,6 +117,19 @@ fun NavController.navigateToJob(jobId: Long) {
     }
 }
 
+/**
+ * Opens the setup screen for photos shared from another app: the single-photo screen for one photo, the batch
+ * screen for several (or for one photo while the batch screen is open, adding it to that selection). Like
+ * [navigateToJob], everything above home is replaced.
+ */
+fun NavController.navigateToSharedPhotos(count: Int) {
+    val onBatch = currentDestination?.route == Routes.BATCH
+    navigate(if (count == 1 && !onBatch) Routes.SINGLE else Routes.BATCH) {
+        popUpTo(Routes.HOME)
+        launchSingleTop = true
+    }
+}
+
 private fun NavController.popBackStackOrHome() {
     if (!popBackStack()) {
         navigate(Routes.HOME) { launchSingleTop = true }

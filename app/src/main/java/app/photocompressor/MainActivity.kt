@@ -21,7 +21,10 @@ import androidx.navigation.compose.rememberNavController
 import app.photocompressor.jobs.EXTRA_JOB_ID
 import app.photocompressor.settings.ThemeMode
 import app.photocompressor.ui.AppNavHost
+import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.ui.navigateToJob
+import app.photocompressor.ui.navigateToSharedPhotos
+import app.photocompressor.ui.sharedImageUris
 import app.photocompressor.ui.theme.PhotoCompressorTheme
 import app.photocompressor.ui.theme.isDarkTheme
 import kotlinx.coroutines.CancellationException
@@ -35,12 +38,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * CONTRACT (owned by the app-shell UI module): edge-to-edge Compose host with navigation routes
  * home, single, batch, settings, job/{jobId}. Handles EXTRA_JOB_ID from notification intents in onCreate and
- * onNewIntent (launchMode singleTop) by navigating to job/{jobId}. Calls jobRepository.reconcile() at start.
+ * onNewIntent (launchMode singleTop) by navigating to job/{jobId}. Image shares (ACTION_SEND/SEND_MULTIPLE) open
+ * the single or batch setup screen with the shared photos. Calls jobRepository.reconcile() at start.
  */
 class MainActivity : ComponentActivity() {
 
     /** Job ids requested by notification intents, consumed by the nav host once it exists. */
     private val jobRequests = Channel<Long>(Channel.CONFLATED)
+
+    /** Photo counts of incoming shares; the photos themselves wait in [SharedPhotoInbox]. */
+    private val shareRequests = Channel<Int>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -49,7 +56,7 @@ class MainActivity : ComponentActivity() {
         reconcileOncePerProcess(graph)
 
         // On recreation the restored back stack already contains the job screen.
-        if (savedInstanceState == null) handleJobIntent(intent)
+        if (savedInstanceState == null) handleIntent(intent)
 
         val themeFlow = graph.settings.preferences
             .map { it.themeMode }
@@ -72,6 +79,9 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(navController) {
                     jobRequests.receiveAsFlow().collect { jobId -> navController.navigateToJob(jobId) }
                 }
+                LaunchedEffect(navController) {
+                    shareRequests.receiveAsFlow().collect { count -> navController.navigateToSharedPhotos(count) }
+                }
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     AppNavHost(navController = navController)
                 }
@@ -82,13 +92,19 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleJobIntent(intent)
+        handleIntent(intent)
     }
 
-    private fun handleJobIntent(intent: Intent?) {
+    private fun handleIntent(intent: Intent?) {
         if (intent == null) return
-        // Relaunching from Recents replays the original intent; don't jump back into an old job then.
+        // Relaunching from Recents replays the original intent; don't jump back into an old job or share then.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val shared = sharedImageUris(intent)
+        if (shared.isNotEmpty()) {
+            SharedPhotoInbox.offer(shared)
+            shareRequests.trySend(shared.size)
+            return
+        }
         val jobId = intent.getLongExtra(EXTRA_JOB_ID, NO_JOB)
         if (jobId > 0L) jobRequests.trySend(jobId)
     }
