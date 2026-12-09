@@ -1,5 +1,6 @@
 package app.photocompressor
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -16,7 +17,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import app.photocompressor.jobs.EXTRA_JOB_ID
 import app.photocompressor.settings.ThemeMode
@@ -54,6 +57,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val graph = PhotoCompressorApp.graph(this)
         reconcileOncePerProcess(graph)
+        graph.updater.checkOnce()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                graph.updater.installRequests.collect { apk ->
+                    try {
+                        startActivity(graph.updater.installIntent(apk))
+                    } catch (e: ActivityNotFoundException) {
+                        Log.w(TAG, "No installer available", e)
+                    }
+                }
+            }
+        }
 
         // On recreation the restored back stack already contains the job screen.
         if (savedInstanceState == null) handleIntent(intent)

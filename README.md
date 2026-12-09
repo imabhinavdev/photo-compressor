@@ -2,7 +2,7 @@
 
 A free, private photo compressor for Android. It shrinks photos on your phone while keeping as much visual quality as possible. One photo or thousands, entirely offline.
 
-No account. No ads. No subscription. No upload. The app does not even request internet permission.
+No account. No ads. No subscription. No upload. Photos never leave your phone; the only network request is a check on GitHub for a newer version of the app.
 
 Photo access is optional and read-only. It lets the built-in gallery select any number of photos at once. If you don't allow it, the app uses Android's photo picker, which lets you add up to 100 photos per pick.
 

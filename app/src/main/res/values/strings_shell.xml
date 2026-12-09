@@ -15,6 +15,14 @@
     <string name="shell_home_batch">Compress multiple photos</string>
     <string name="shell_home_batch_desc">Pick as many photos as you like, or a whole folder.</string>
     <string name="shell_home_footer">Works offline · Free · No ads</string>
+    <string name="shell_update_title">New version available</string>
+    <string name="shell_update_version">Version %1$s is ready to download.</string>
+    <string name="shell_update_downloading">Downloading the update…</string>
+    <string name="shell_update_failed">The download didn\'t finish. Check your connection and try again.</string>
+    <string name="shell_update_action">Update</string>
+    <string name="shell_update_install">Install</string>
+    <string name="shell_update_retry">Retry</string>
+    <string name="shell_update_later">Later</string>
     <string name="shell_home_resume_failed">Couldn\'t resume the job. Open it to try again.</string>
     <string name="shell_recent_title">Recent</string>
     <string name="shell_recent_open">Open</string>
@@ -192,7 +200,7 @@
     <string name="shell_about_version_unknown">Version unknown</string>
     <string name="shell_about_body">Reduces the storage your photos take while keeping as much visual quality as possible. Compress one photo or as many as you like, save smaller copies or replace originals with your consent. Free, with no limits.</string>
     <string name="shell_privacy_title">Privacy</string>
-    <string name="shell_privacy_body">All processing happens on this device. No internet permission, no accounts, ads, analytics or uploads. Photos are only shared when you choose to.</string>
+    <string name="shell_privacy_body">All processing happens on this device. Photos never leave the device: the only internet use is checking GitHub for app updates. No accounts, ads, analytics or uploads. Photos are only shared when you choose to.</string>
     <string name="shell_not_ready">This screen isn\'t available yet.</string>
     <string name="shell_smart_resize_title">Reduce resolution for much smaller files</string>
     <string name="shell_smart_resize_desc">Photos are scaled to 1600 px on the long side, full-screen sharp on phones (like WhatsApp HD); the aspect ratio is always kept. Turn off to keep the original resolution.</string>

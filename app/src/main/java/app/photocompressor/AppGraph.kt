@@ -20,6 +20,7 @@ import app.photocompressor.storage.SafFolderEnumerator
 import app.photocompressor.storage.SafOriginalReplacer
 import app.photocompressor.storage.SourceResolver
 import app.photocompressor.storage.StorageSpace
+import app.photocompressor.update.AppUpdater
 
 /**
  * Manual dependency container (no DI framework). One instance per process, owned by [PhotoCompressorApp].
@@ -38,4 +39,5 @@ class AppGraph(context: Context) {
     val jobStore: JobStore by lazy { JobStore(app) }
     val jobRepository: JobRepository by lazy { WorkManagerJobRepository(app, jobStore) }
     val settings: SettingsRepository by lazy { DataStoreSettingsRepository(app) }
+    val updater: AppUpdater by lazy { AppUpdater(app) }
 }

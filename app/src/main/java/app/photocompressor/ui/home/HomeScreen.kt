@@ -45,7 +45,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.photocompressor.PhotoCompressorApp
 import app.photocompressor.R
+import app.photocompressor.update.UpdateState
+import androidx.compose.ui.platform.LocalContext
 
 /** CONTRACT (owned by the app-shell UI module). */
 @Composable
@@ -60,10 +63,15 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnOpenJob by rememberUpdatedState(onOpenJob)
     LaunchedEffect(viewModel) { viewModel.openJob.collect { currentOnOpenJob(it) } }
+    val updater = PhotoCompressorApp.graph(LocalContext.current).updater
+    val update by updater.state.collectAsStateWithLifecycle()
 
     HomeContent(
         recent = recent,
         state = state,
+        update = update,
+        onUpdate = updater::startUpdate,
+        onDismissUpdate = updater::dismiss,
         onCompressPhoto = onCompressPhoto,
         onCompressMultiple = onCompressMultiple,
         onOpenSettings = onOpenSettings,
@@ -78,6 +86,9 @@ fun HomeScreen(
 private fun HomeContent(
     recent: HomeRecent,
     state: HomeUiState,
+    update: UpdateState,
+    onUpdate: () -> Unit,
+    onDismissUpdate: () -> Unit,
     onCompressPhoto: () -> Unit,
     onCompressMultiple: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -124,6 +135,7 @@ private fun HomeContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
+                UpdateBanner(state = update, onUpdate = onUpdate, onDismiss = onDismissUpdate)
                 PrimaryAction(
                     icon = Icons.Outlined.AddPhotoAlternate,
                     title = stringResource(R.string.shell_home_single),
