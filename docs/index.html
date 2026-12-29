@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Photo Compressor for Android</title>
-  <meta name="description" content="Make photos smaller on your Android phone while keeping them looking right. Works offline, never uploads, no ads, no account. Free and open source.">
+  <title>Photo Compressor for Android: smaller photos and videos</title>
+  <meta name="description" content="Make photos and videos smaller on your Android phone while keeping them looking right. Works offline, never uploads, no ads, no account. Free and open source.">
   <meta name="theme-color" content="#f6f5f1">
   <meta property="og:title" content="Photo Compressor for Android">
-  <meta property="og:description" content="Smaller photos that still look right. Offline, free and open source.">
+  <meta property="og:description" content="Smaller photos and videos that still look right. Offline, free and open source.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://imabhinavdev.github.io/photo-compressor/">
+  <meta property="og:image" content="https://imabhinavdev.github.io/photo-compressor/screenshots/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Photo Compressor on an Android phone, next to the words Smaller photos and videos that still look right">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://imabhinavdev.github.io/photo-compressor/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151515'/%3E%3Cpath d='M8 22l5-6.5 3.5 4 3-3.5L24 22z' fill='%23f6f5f1'/%3E%3Ccircle cx='12' cy='11' r='2.2' fill='%23f6f5f1'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 
@@ -43,6 +50,12 @@
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.5M12 8a14 14 0 0 1 9.5 3.6M2.5 9.4a14 14 0 0 1 3.3-2.1"/><circle cx="12" cy="19.5" r=".6" class="fill"/></symbol>
     <symbol id="i-user-off" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 11-5.7"/><path d="M16.5 15.5l5 5M21.5 15.5l-5 5"/></symbol>
     <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M7 11H5.5v9.5h13V11H17"/></symbol>
+    <symbol id="i-pin-off" viewBox="0 0 24 24"><path d="M6.3 6.4A6.6 6.6 0 0 0 5.4 10c0 4.4 6.6 10.5 6.6 10.5s1.9-1.7 3.7-4M9 4.1a6.6 6.6 0 0 1 9.6 5.9c0 .9-.3 1.900-.7 2.800"/><path d="M3.500 3.500l17 17"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
   </defs>
 </svg>
@@ -55,6 +68,7 @@
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
+      <a href="#videos">Videos</a>
       <a href="#features">Features</a>
       <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
@@ -74,9 +88,10 @@
         <p class="meta intro" style="--i:0"><span class="dot" aria-hidden="true"></span> Free and open source · Android 10 and newer</p>
         <h1>
           <span class="line"><span>Smaller photos</span></span>
-          <span class="line"><span>that still look <em>right.</em></span></span>
+          <span class="line"><span>and videos that</span></span>
+          <span class="line"><span>still look <em>right.</em></span></span>
         </h1>
-        <p class="lead intro" style="--i:3">Photo Compressor finds the smallest version of each photo that looks the same as the original, and saves it as a copy. It works offline and never uploads anything.</p>
+        <p class="lead intro" style="--i:3">Photo Compressor makes your photos and videos smaller right on your phone and saves the results as copies. Pick what you want to shrink and tap one button. Nothing is ever uploaded.</p>
         <div class="actions intro" style="--i:4">
           <a class="btn" href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
             <svg class="ic"><use href="#i-download"/></svg> Download for Android
@@ -89,17 +104,20 @@
 
       <figure class="hero-visual intro" style="--i:2">
         <div class="device">
-          <img src="screenshots/home.png" alt="The Photo Compressor home screen" width="540" height="1142" fetchpriority="high">
+          <img src="screenshots/home.webp" alt="The Photo Compressor home screen, with buttons for one photo, multiple photos and videos" width="720" height="1523" fetchpriority="high">
         </div>
-        <figcaption class="readout" aria-label="Example result: 209.9 KB compressed to 22.3 KB, 89.4 percent smaller">
-          <span class="readout-label">Real result from the app</span>
-          <div class="readout-row">
-            <span class="readout-from">209.9 KB</span>
-            <svg class="ic"><use href="#i-arrow"/></svg>
-            <span class="readout-to" id="heroTo">209.9 KB</span>
+        <figcaption class="readout">
+          <span class="readout-label">Real results from the app</span>
+          <div class="readout-item" data-from="1.923" data-to="0.36502">
+            <div class="readout-row"><svg class="ic"><use href="#i-image"/></svg><span class="readout-from">1.9 MB</span><svg class="ic"><use href="#i-arrow"/></svg><span class="readout-to">373.8 KB</span></div>
+            <div class="readout-track"><span></span></div>
+            <span class="readout-pct">One photo, 81.0% smaller</span>
           </div>
-          <div class="readout-track"><span id="heroBar"></span></div>
-          <span class="readout-pct"><span id="heroPct">0.0</span>% smaller</span>
+          <div class="readout-item" data-from="44.2" data-to="13.4">
+            <div class="readout-row"><svg class="ic"><use href="#i-video"/></svg><span class="readout-from">44.2 MB</span><svg class="ic"><use href="#i-arrow"/></svg><span class="readout-to">13.4 MB</span></div>
+            <div class="readout-track"><span></span></div>
+            <span class="readout-pct">Two videos, 69.8% smaller</span>
+          </div>
         </figcaption>
       </figure>
     </div>
@@ -110,7 +128,7 @@
     <div class="wrap facts-grid">
       <div class="fact reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><strong>Offline</strong><span>Photos and videos never leave your phone</span></div>
       <div class="fact reveal"><svg class="ic"><use href="#i-ban"/></svg><strong>No ads</strong><span>No account, no tracking</span></div>
-      <div class="fact reveal"><svg class="ic"><use href="#i-images"/></svg><strong>No limits</strong><span>One photo or five thousand</span></div>
+      <div class="fact reveal"><svg class="ic"><use href="#i-images"/></svg><strong>No limits</strong><span>One file or a whole folder of photos</span></div>
       <div class="fact reveal"><svg class="ic"><use href="#i-shield"/></svg><strong>Originals kept</strong><span>Smaller copies saved alongside</span></div>
     </div>
   </section>
@@ -120,34 +138,53 @@
     <div class="wrap">
       <header class="sec-head reveal">
         <span class="sec-num">01</span>
-        <h2>Pick photos, tap compress, get&nbsp;smaller copies.</h2>
+        <h2>Pick your files, tap compress, get&nbsp;smaller copies.</h2>
       </header>
       <ol class="steps">
         <li class="step reveal">
           <svg class="ic ic-lg"><use href="#i-image"/></svg>
           <h3>Choose what to shrink</h3>
-          <p>One photo, a long-pressed range in the built-in gallery, a whole album, or an entire folder.</p>
+          <p>One photo, a whole album, an entire folder, or a few videos. You can also share files to the app from your gallery.</p>
         </li>
         <li class="step reveal">
           <svg class="ic ic-lg"><use href="#i-sparkle"/></svg>
-          <h3>Let Smart Auto decide</h3>
-          <p>You don't need to know about formats or quality numbers. Each photo is worked out on its own.</p>
+          <h3>Tap compress</h3>
+          <p>The recommended settings are already chosen, so you don't need to know about formats or quality numbers.</p>
         </li>
         <li class="step reveal">
           <svg class="ic ic-lg"><use href="#i-copy"/></svg>
-          <h3>Find them in one album</h3>
-          <p>Results land in <em>Compressed Photos</em>. Your originals are left exactly as they were.</p>
+          <h3>Find them in their album</h3>
+          <p>Photos go to <em>Compressed Photos</em> and videos to <em>Compressed Videos</em>. Your originals are left exactly as they were.</p>
         </li>
       </ol>
     </div>
   </section>
 
+  <!-- Before and after -->
+  <section class="section section-alt" id="compare">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <span class="sec-num">02</span>
+        <h2>See if you can spot the difference.</h2>
+      </header>
+      <div class="compare reveal" id="compareBox">
+        <img src="screenshots/compare-after.webp" alt="The compressed photo of a forest stream, 373.8 KB" width="1200" height="798" loading="lazy">
+        <img class="compare-top" src="screenshots/compare-before.webp" alt="The original photo of the same stream, 1.9 MB" width="1200" height="798" loading="lazy">
+        <span class="tag tag-l">Before · 1.9 MB</span>
+        <span class="tag tag-r">After · 373.8 KB</span>
+        <span class="compare-line" aria-hidden="true"><span><svg class="ic"><use href="#i-arrow-left"/></svg><svg class="ic"><use href="#i-arrow"/></svg></span></span>
+        <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Slide to compare the original with the compressed photo">
+      </div>
+      <p class="fine reveal">Compressed in the app with the recommended settings, which also reduced it from 4000 × 2660 to 1600 × 1064. Both are shown here at the same size. You can keep the full resolution if you prefer.</p>
+    </div>
+  </section>
+
   <!-- Smart Auto -->
-  <section class="section section-alt" id="smart">
+  <section class="section" id="smart">
     <div class="wrap split">
       <div>
         <header class="sec-head reveal">
-          <span class="sec-num">02</span>
+          <span class="sec-num">03</span>
           <h2>Every photo gets its own settings.</h2>
         </header>
         <div class="prose reveal">
@@ -170,32 +207,97 @@
     </div>
   </section>
 
+  <!-- Videos -->
+  <section class="section section-alt" id="videos">
+    <div class="wrap split split-device">
+      <figure class="demo reveal">
+        <div class="device">
+          <video id="demo" muted loop playsinline preload="none" loading="lazy" poster="screenshots/video-setup.webp" width="720" height="1522" aria-label="Screen recording: two videos are chosen, compressed one after the other, and end up 69.8 percent smaller">
+            <source src="screenshots/video-demo.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption>
+          <button type="button" class="demo-btn" id="demoBtn"><svg class="ic"><use href="#i-play"/></svg><span>Play</span></button>
+          <span>Recorded in the app. The wait is shortened.</span>
+        </figcaption>
+      </figure>
+      <div>
+        <header class="sec-head reveal">
+          <span class="sec-num">04</span>
+          <h2>Videos get smaller too.</h2>
+        </header>
+        <div class="prose reveal">
+          <p>Videos usually take up the most space on a phone. Choose one or several and the app turns each into a smaller MP4, using the video encoder built into your phone.</p>
+          <p>You see a live percentage while it works. Leave the app if you like and it carries on in the background.</p>
+        </div>
+        <ul class="choices">
+          <li class="reveal"><svg class="ic"><use href="#i-sliders"/></svg><div><strong>Quality</strong><span>High quality, Balanced or Smallest</span></div></li>
+          <li class="reveal"><svg class="ic"><use href="#i-scan"/></svg><div><strong>Resolution</strong><span>Keep the original, or limit it to 1080p, 720p or 480p</span></div></li>
+          <li class="reveal"><svg class="ic"><use href="#i-sound"/></svg><div><strong>Sound</strong><span>Keep it, or remove it</span></div></li>
+        </ul>
+        <p class="note note-solo reveal">If a video is already about as small as your settings would make it, the app leaves it alone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simple by default -->
+  <section class="section" id="simple">
+    <div class="wrap split split-device split-flip">
+      <div>
+        <header class="sec-head reveal">
+          <span class="sec-num">05</span>
+          <h2>Nothing to set up. Everything there if you want&nbsp;it.</h2>
+        </header>
+        <div class="prose reveal">
+          <p>The app starts with settings that suit most people and tells you in plain words what will happen. If that sounds good, just tap compress.</p>
+          <p>Want more control? Open Advanced settings to pick a quality, a target file size, the dimensions, the format, or where files are saved.</p>
+        </div>
+        <button type="button" class="switch reveal" id="advBtn" aria-pressed="false" aria-controls="advShots">
+          <span class="switch-track" aria-hidden="true"></span> Show Advanced settings
+        </button>
+      </div>
+      <div class="demo reveal">
+        <div class="device swap" id="advShots">
+          <img src="screenshots/batch.webp" alt="Thirty photos selected, with a short summary of the recommended settings and one Compress button" width="720" height="1523" loading="lazy">
+          <img class="swap-top" src="screenshots/advanced.webp" alt="" width="720" height="1523" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Estimator -->
-  <section class="section" id="estimate">
+  <section class="section section-alt" id="estimate">
     <div class="wrap">
       <header class="sec-head reveal">
-        <span class="sec-num">03</span>
+        <span class="sec-num">06</span>
         <h2>How much space could you get back?</h2>
       </header>
 
       <div class="estimator reveal">
         <div class="est-controls">
+          <fieldset class="field">
+            <legend>What are you shrinking?</legend>
+            <div class="seg seg-2">
+              <label><input type="radio" name="kind" value="photos" checked><span>Photos</span></label>
+              <label><input type="radio" name="kind" value="videos"><span>Videos</span></label>
+            </div>
+          </fieldset>
           <div class="field">
-            <label for="count">Photos</label>
+            <label for="count" id="countLabel">Photos</label>
             <output for="count" id="countOut">1,000</output>
             <input type="range" id="count" min="10" max="10000" step="10" value="1000">
           </div>
           <div class="field">
-            <label for="size">Average size</label>
+            <label for="size" id="sizeLabel">Average size</label>
             <output for="size" id="sizeOut">3.0 MB</output>
             <input type="range" id="size" min="0.5" max="12" step="0.1" value="3">
           </div>
           <fieldset class="field">
             <legend>Preset</legend>
             <div class="seg">
-              <label><input type="radio" name="preset" value="0.45"><span>High quality</span></label>
-              <label><input type="radio" name="preset" value="0.65" checked><span>Balanced</span></label>
-              <label><input type="radio" name="preset" value="0.8"><span>Maximum</span></label>
+              <label><input type="radio" name="preset" value="high"><span>High quality</span></label>
+              <label><input type="radio" name="preset" value="balanced" checked><span>Balanced</span></label>
+              <label><input type="radio" name="preset" value="small"><span id="smallLabel">Maximum</span></label>
             </div>
           </fieldset>
         </div>
@@ -218,19 +320,24 @@
           </div>
         </div>
       </div>
-      <p class="fine reveal">A rough illustration. Real savings depend on your photos. Space is freed once you delete originals you no longer need, or turn on the optional "replace originals" setting.</p>
+      <p class="fine reveal">A rough estimate. Real savings depend on your files, and the video figures assume 1080p at 30 frames a second. Space is freed once you delete originals you no longer need, or turn on the optional "replace originals" setting.</p>
     </div>
   </section>
 
   <!-- Features -->
-  <section class="section section-alt" id="features">
+  <section class="section" id="features">
     <div class="wrap">
       <header class="sec-head reveal">
-        <span class="sec-num">04</span>
+        <span class="sec-num">07</span>
         <h2>What's in the app</h2>
       </header>
 
       <div class="features">
+        <article class="feature reveal">
+          <svg class="ic ic-lg"><use href="#i-video"/></svg>
+          <h3>Photos and videos</h3>
+          <p>One app for both. Videos are saved as MP4 and keep their date, so they stay in the right place in your gallery.</p>
+        </article>
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-images"/></svg>
           <h3>Batches of any size</h3>
@@ -239,7 +346,7 @@
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-shield"/></svg>
           <h3>Careful with originals</h3>
-          <p>Copies by default. Replacing originals is opt-in, asks for your consent, and only happens after the new file is verified.</p>
+          <p>You get copies by default. If you choose to replace originals, the app asks first and checks the new file before touching the old one.</p>
         </article>
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-bell"/></svg>
@@ -248,13 +355,23 @@
         </article>
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-sliders"/></svg>
-          <h3>Manual control when you want it</h3>
-          <p>Presets, or set quality, a target size in KB or MB, a percentage, dimensions, output format and which metadata to keep.</p>
+          <h3>Advanced settings, out of the way</h3>
+          <p>Set the quality, a target size in KB or MB, a percentage, the dimensions or the format. They stay hidden until you open them.</p>
         </article>
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-chart"/></svg>
           <h3>Straight numbers</h3>
-          <p>Before and after sizes with an accurate savings figure. Lossy compression is never labelled as lossless.</p>
+          <p>Before and after sizes with an accurate savings figure. If quality was reduced to save space, the app tells you.</p>
+        </article>
+        <article class="feature reveal">
+          <svg class="ic ic-lg"><use href="#i-pin-off"/></svg>
+          <h3>Location removed</h3>
+          <p>Copies leave out where they were taken, which is handy before you share them. For photos you can choose to keep it.</p>
+        </article>
+        <article class="feature reveal">
+          <svg class="ic ic-lg"><use href="#i-share"/></svg>
+          <h3>Share straight to it</h3>
+          <p>In your gallery or file manager, tap Share and pick Photo Compressor. Your files are ready to compress.</p>
         </article>
         <article class="feature reveal">
           <svg class="ic ic-lg"><use href="#i-contrast"/></svg>
@@ -264,7 +381,7 @@
       </div>
 
       <div class="formats reveal">
-        <span class="formats-label">Formats</span>
+        <span class="formats-label">Photos</span>
         <ul>
           <li>JPEG</li>
           <li>PNG <small>transparency kept</small></li>
@@ -272,14 +389,25 @@
           <li>HEIC / HEIF <small>where the phone supports it</small></li>
         </ul>
       </div>
+      <div class="formats formats-next reveal">
+        <span class="formats-label">Videos</span>
+        <ul>
+          <li>MP4</li>
+          <li>MOV</li>
+          <li>MKV</li>
+          <li>WebM</li>
+          <li>3GP</li>
+        </ul>
+        <span class="formats-note">Results are always MP4. Your phone needs to be able to play the original.</span>
+      </div>
     </div>
   </section>
 
   <!-- Screens -->
-  <section class="section" id="screens">
+  <section class="section section-alt" id="screens">
     <div class="wrap gallery-head">
       <header class="sec-head reveal">
-        <span class="sec-num">05</span>
+        <span class="sec-num">08</span>
         <h2>Inside the app</h2>
       </header>
       <div class="gallery-nav">
@@ -288,11 +416,14 @@
       </div>
     </div>
     <div class="gallery" id="gallery" tabindex="0" aria-label="App screenshots">
-      <figure class="shot"><img src="screenshots/home.png" alt="Home screen with options for one photo or many" loading="lazy" width="540" height="1142"><figcaption><span>Fig. 1</span>Home</figcaption></figure>
-      <figure class="shot"><img src="screenshots/single.png" alt="Compressing a single photo with Smart Auto" loading="lazy" width="540" height="1142"><figcaption><span>Fig. 2</span>Single photo, Smart Auto</figcaption></figure>
-      <figure class="shot"><img src="screenshots/batch.png" alt="Selecting multiple photos or a folder" loading="lazy" width="540" height="1142"><figcaption><span>Fig. 3</span>Batch or folder</figcaption></figure>
-      <figure class="shot"><img src="screenshots/settings.png" alt="Settings for default compression and output format" loading="lazy" width="540" height="1142"><figcaption><span>Fig. 4</span>Settings</figcaption></figure>
-      <figure class="shot shot-wide"><img src="screenshots/result.png" alt="Result card: 209.9 KB compressed to 22.3 KB, original unchanged" loading="lazy" width="540" height="615"><figcaption><span>Fig. 5</span>Result, original untouched</figcaption></figure>
+      <figure class="shot"><img src="screenshots/home.webp" alt="Home screen with buttons for one photo, multiple photos and videos" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 1</span>Home</figcaption></figure>
+      <figure class="shot"><img src="screenshots/select.webp" alt="Built-in gallery with a whole album of thirty photos selected" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 2</span>Pick a whole album</figcaption></figure>
+      <figure class="shot"><img src="screenshots/single.webp" alt="One photo selected, with the recommended settings listed" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 3</span>One photo</figcaption></figure>
+      <figure class="shot"><img src="screenshots/result.webp" alt="Result: 1.9 MB photo compressed to 373.8 KB, with a before and after slider" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 4</span>Before and after</figcaption></figure>
+      <figure class="shot"><img src="screenshots/video-setup.webp" alt="Two videos selected, with their size, length and resolution" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 5</span>Videos</figcaption></figure>
+      <figure class="shot"><img src="screenshots/progress.webp" alt="Two videos being compressed, with a progress bar and percentage" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 6</span>Live progress</figcaption></figure>
+      <figure class="shot"><img src="screenshots/video-result.webp" alt="Summary: 44.2 MB of videos compressed to 13.4 MB" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 7</span>What you saved</figcaption></figure>
+      <figure class="shot"><img src="screenshots/settings.webp" alt="Settings for default compression and output format" loading="lazy" width="720" height="1523"><figcaption><span>Fig. 8</span>Your defaults</figcaption></figure>
     </div>
   </section>
 
@@ -306,7 +437,7 @@
       <ul class="privacy-list">
         <li class="reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><div><strong>Everything happens on your phone</strong><p>The app only goes online to check GitHub for updates. Nothing you compress is uploaded.</p></div></li>
         <li class="reveal"><svg class="ic"><use href="#i-user-off"/></svg><div><strong>No account, no analytics</strong><p>Nothing to sign up for and nothing reporting back.</p></div></li>
-        <li class="reveal"><svg class="ic"><use href="#i-image"/></svg><div><strong>Photo access is optional</strong><p>Allow read-only access for the built-in gallery, or skip it and use Android's photo picker (up to 100 per pick).</p></div></li>
+        <li class="reveal"><svg class="ic"><use href="#i-image"/></svg><div><strong>Photo access is optional</strong><p>Allow it to use the built-in gallery, or skip it and use Android's own picker (up to 100 photos per pick).</p></div></li>
       </ul>
     </div>
   </section>
@@ -315,7 +446,7 @@
   <section class="section" id="faq">
     <div class="wrap split split-top">
       <header class="sec-head reveal">
-        <span class="sec-num">06</span>
+        <span class="sec-num">09</span>
         <h2 id="faq-heading">Questions</h2>
       </header>
       <div class="accordion" role="group" aria-labelledby="faq-heading">
@@ -325,14 +456,22 @@
         </details>
         <details>
           <summary>Will my photos look worse?</summary>
-          <p>Smart Auto compares every result against the original and only keeps versions that pass a perceptual quality check. Photos that can't be made meaningfully smaller are left alone.</p>
+          <p>Smart Auto compares every result with the original and only keeps versions that still look close to it. It also reduces large photos to about 1600 px, which is plenty for a phone screen. You can keep the full size in Advanced settings.</p>
+        </details>
+        <details>
+          <summary>What about my videos?</summary>
+          <p>Balanced, the default, keeps the resolution and lowers the amount of data used per second. Most people won't notice on a phone, but fast or very detailed scenes can look a little softer. Choose High quality if you want to be careful.</p>
+        </details>
+        <details>
+          <summary>How long does a video take?</summary>
+          <p>It depends on your phone and on the length and resolution of the video. The app uses your phone's own video encoder and shows the time left. Long 4K videos can take a while, so let those run in the background.</p>
         </details>
         <details>
           <summary>Does it delete my originals?</summary>
-          <p>No. It saves smaller copies in a <em>Compressed Photos</em> album. Replacing originals is a separate setting you have to turn on, and it only happens once the new file is verified.</p>
+          <p>No. It saves smaller copies in the <em>Compressed Photos</em> and <em>Compressed Videos</em> albums. Replacing originals is a separate setting you have to turn on, and it only happens once the new file is verified.</p>
         </details>
         <details>
-          <summary>I compressed photos but my storage didn't go down. Why?</summary>
+          <summary>I compressed my files but my storage didn't go down. Why?</summary>
           <p>Because the originals are kept, the copies sit next to them. Delete the originals you don't need, or use "replace originals", to actually free the space.</p>
         </details>
         <details>
@@ -341,7 +480,7 @@
         </details>
         <details>
           <summary>Which phones are supported?</summary>
-          <p>Anything on Android 10 or newer. Saving as HEIC depends on your phone's hardware.</p>
+          <p>Anything on Android 10 or newer. Saving as HEIC and the speed of video compression depend on your phone's hardware.</p>
         </details>
       </div>
     </div>
@@ -352,7 +491,7 @@
     <div class="wrap">
       <div class="cta-card reveal">
         <div class="cta-main">
-          <span class="sec-num">07</span>
+          <span class="sec-num">10</span>
           <h2>Install it in about a&nbsp;minute.</h2>
           <p class="cta-sub">No store account and no sign-up. Download the APK straight from GitHub.</p>
           <div class="actions">
@@ -399,6 +538,6 @@
   </div>
 </footer>
 
-<script src="assets/main.js?v=3"></script>
+<script src="assets/main.js?v=4"></script>
 </body>
 </html>

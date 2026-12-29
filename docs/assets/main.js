@@ -8,25 +8,80 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* Hero readout: the real 209.9 KB -> 22.3 KB result from the app */
-  const FROM = 209.9, TO = 22.3;
-  const heroTo = $('heroTo'), heroPct = $('heroPct'), heroBar = $('heroBar');
-  const paint = (kb) => {
-    heroTo.textContent = `${kb.toFixed(1)} KB`;
-    heroPct.textContent = ((1 - kb / FROM) * 100).toFixed(1);
-    heroBar.style.transform = `scaleX(${kb / FROM})`;
-  };
-  if (reduce) paint(TO);
+  /* Hero readout: count each real result down from the original size (values in MB) */
+  const mbText = (mb) => (mb < 1 ? `${(mb * 1024).toFixed(1)} KB` : `${mb.toFixed(1)} MB`);
+  const readouts = [...document.querySelectorAll('.readout-item')].map((el) => ({
+    from: +el.dataset.from, to: +el.dataset.to,
+    text: el.querySelector('.readout-to'), final: el.querySelector('.readout-to').textContent,
+    bar: el.querySelector('.readout-track span'),
+  }));
+  const paint = (p) => readouts.forEach((r) => {
+    const mb = r.from + (r.to - r.from) * p;
+    r.text.textContent = p === 1 ? r.final : mbText(mb);
+    r.bar.style.transform = `scaleX(${mb / r.from})`;
+  });
+  if (reduce) paint(1);
   else {
     const dur = 1600, delay = 900; let t0;
+    paint(0);
     const tick = (t) => {
       t0 ??= t;
       const p = Math.min((t - t0) / dur, 1);
-      paint(FROM + (TO - FROM) * (1 - Math.pow(1 - p, 4)));
+      paint(p === 1 ? 1 : 1 - Math.pow(1 - p, 4));
       if (p < 1) requestAnimationFrame(tick);
     };
     setTimeout(() => requestAnimationFrame(tick), delay);
   }
+
+  /* Before and after: drag, tap or use the arrow keys. Sways once so people see that it moves. */
+  const box = $('compareBox'), range = $('compareRange');
+  const setPos = (v) => box.style.setProperty('--pos', `${v}%`);
+  let touched = false;
+  range.addEventListener('input', () => { touched = true; setPos(range.value); });
+  if (!reduce) {
+    const hint = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      hint.disconnect();
+      let t0;
+      const sway = (t) => {
+        if (touched) return;
+        t0 ??= t;
+        const p = Math.min((t - t0) / 2200, 1);
+        setPos(50 + Math.sin(p * Math.PI * 2) * 22);
+        if (p < 1) requestAnimationFrame(sway);
+      };
+      requestAnimationFrame(sway);
+    }, { threshold: 0.6 });
+    hint.observe(box);
+  }
+
+  /* App recording: plays only while visible, never on its own with reduced motion */
+  const demo = $('demo'), demoBtn = $('demoBtn');
+  let wanted = !reduce;
+  const showState = () => {
+    demoBtn.querySelector('span').textContent = demo.paused ? 'Play' : 'Pause';
+    demoBtn.querySelector('use').setAttribute('href', demo.paused ? '#i-play' : '#i-pause');
+  };
+  const play = () => demo.play().catch(() => { /* Autoplay blocked: the Play button still works */ });
+  demo.addEventListener('play', showState);
+  demo.addEventListener('pause', showState);
+  demoBtn.addEventListener('click', () => { wanted = demo.paused; wanted ? play() : demo.pause(); });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && wanted) play(); else demo.pause();
+  }, { threshold: 0.35 }).observe(demo);
+
+  /* Advanced settings: swap between the two real screens */
+  const advBtn = $('advBtn'), shots = $('advShots');
+  const [closedShot, openShot] = shots.querySelectorAll('img');
+  const closedAlt = closedShot.alt;
+  const openAlt = 'The same screen with Advanced settings open: quality, resize, output format, location and camera info, and saving';
+  advBtn.addEventListener('click', () => {
+    const on = advBtn.getAttribute('aria-pressed') !== 'true';
+    advBtn.setAttribute('aria-pressed', on);
+    shots.classList.toggle('open', on);
+    closedShot.alt = on ? '' : closedAlt;
+    openShot.alt = on ? openAlt : '';
+  });
 
   /* Smart Auto flow: light up each step when the panel is in view */
   const flow = $('flow');
@@ -56,23 +111,39 @@
     const p = ((el.value - el.min) / (el.max - el.min)) * 100;
     el.style.setProperty('--slider-progress', `${p}%`);
   };
+  /* Photos: typical share saved. Videos: MB per minute the app aims for at 1080p30, sound included. */
+  const KINDS = {
+    photos: { count: [10, 10000, 10, 1000], size: [0.5, 12, 0.1, 3], labels: ['Photos', 'Average size', 'Maximum'],
+      after: (s, preset) => s * (1 - { high: 0.45, balanced: 0.65, small: 0.8 }[preset]) },
+    videos: { count: [1, 300, 1, 60], size: [60, 200, 5, 125], labels: ['Minutes of video', 'Size per minute', 'Smallest'],
+      after: (s, preset) => Math.min(s, { high: 61, balanced: 38, small: 20 }[preset]) },
+  };
+  const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const setKind = () => {
+    const k = KINDS[picked('kind')];
+    [[count, k.count], [size, k.size]].forEach(([el, [min, max, step, value]]) => Object.assign(el, { min, max, step, value }));
+    [$('countLabel').textContent, $('sizeLabel').textContent, $('smallLabel').textContent] = k.labels;
+    update();
+  };
   function update() {
-    const ratio = +document.querySelector('input[name="preset"]:checked').value;
+    const kind = picked('kind'), video = kind === 'videos';
     const n = +count.value, s = +size.value;
-    const total = n * s, after = total * (1 - ratio);
+    const ratio = KINDS[kind].after(s, picked('preset')) / s;
+    const total = n * s, after = total * ratio;
     $('countOut').textContent = nf.format(n);
-    $('sizeOut').textContent = `${s.toFixed(1)} MB`;
-    count.setAttribute('aria-valuetext', `${nf.format(n)} photos`);
-    size.setAttribute('aria-valuetext', `${s.toFixed(1)} megabytes`);
+    $('sizeOut').textContent = video ? `${s} MB` : `${s.toFixed(1)} MB`;
+    count.setAttribute('aria-valuetext', `${nf.format(n)} ${video ? 'minutes' : 'photos'}`);
+    size.setAttribute('aria-valuetext', `${video ? s : s.toFixed(1)} megabytes`);
     $('nowOut').textContent = human(total);
     $('afterOut').textContent = human(after);
     $('savedOut').textContent = human(total - after);
-    $('afterBar').style.transform = `scaleX(${1 - ratio})`;
+    $('afterBar').style.transform = `scaleX(${ratio})`;
     syncSlider(count); syncSlider(size);
   }
   [count, size].forEach((el) => el.addEventListener('input', update));
   document.querySelectorAll('input[name="preset"]').forEach((r) => r.addEventListener('change', update));
-  update();
+  document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener('change', setKind));
+  setKind();
 
   /* Screenshot gallery: arrow buttons + drag with a mouse */
   const g = $('gallery'), prev = $('prev'), next = $('next');

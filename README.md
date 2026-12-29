@@ -15,14 +15,17 @@ Photo access is optional and read-only. It lets the built-in gallery select any 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home screen" width="200">
-  <img src="docs/screenshots/single.png" alt="Compress a single photo with Smart Auto" width="200">
-  <img src="docs/screenshots/batch.png" alt="Compress multiple photos or a whole folder" width="200">
-  <img src="docs/screenshots/settings.png" alt="Settings: preferred compression and output format" width="200">
+  <img src="docs/screenshots/home.webp" alt="Home screen with buttons for one photo, multiple photos and videos" width="200">
+  <img src="docs/screenshots/batch.webp" alt="Thirty photos selected, with the recommended settings listed" width="200">
+  <img src="docs/screenshots/advanced.webp" alt="The same screen with Advanced settings open" width="200">
+  <img src="docs/screenshots/result.webp" alt="Result: 1.9 MB photo compressed to 373.8 KB" width="200">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/result.png" alt="Result: 209.9 KB photo compressed to 22.3 KB" width="400">
+  <img src="docs/screenshots/select.webp" alt="Selecting a whole album in the built-in gallery" width="200">
+  <img src="docs/screenshots/video-setup.webp" alt="Two videos ready to compress" width="200">
+  <img src="docs/screenshots/progress.webp" alt="Two videos being compressed, with live progress" width="200">
+  <img src="docs/screenshots/video-result.webp" alt="Summary: 44.2 MB of videos compressed to 13.4 MB" width="200">
 </p>
 
 ## Features
