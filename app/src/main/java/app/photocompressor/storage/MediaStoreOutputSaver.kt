@@ -1,5 +1,7 @@
 package app.photocompressor.storage
 
+import app.photocompressor.model.VideoFormat
+import android.media.MediaMetadataRetriever
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
@@ -28,17 +30,39 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Publishes engine outputs as new files: to the shared "Pictures/Compressed Photos" album through MediaStore,
+ * Publishes engine outputs as new files: to the shared "Pictures/Compressed Photos" (or, for videos, "Movies/Compressed Videos") album through MediaStore,
  * or into a user-chosen SAF folder. Never overwrites anything; removes partial entries on failure/cancellation.
  */
 class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
     private val resolver: ContentResolver get() = context.contentResolver
     private val documents = SafDocumentWriter(context)
 
-    private val collection: Uri
-        get() = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    /** Photos and videos live in separate MediaStore collections and albums. */
+    private enum class Album(val path: String, val label: String) {
+        PHOTOS(StorageRules.ALBUM_RELATIVE_PATH, StorageRules.ALBUM_LOCATION_LABEL),
+        VIDEOS(StorageRules.VIDEO_ALBUM_RELATIVE_PATH, StorageRules.VIDEO_ALBUM_LOCATION_LABEL);
 
-    override suspend fun saveCopy(output: EncodedOutput, source: SourceImage, destination: SaveDestination): SaveResult =
+        val collection: Uri
+            get() = when (this) {
+                PHOTOS -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                VIDEOS -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            }
+
+        companion object {
+            fun of(mimeType: String): Album = if (mimeType.startsWith("video/")) VIDEOS else PHOTOS
+        }
+    }
+
+    override suspend fun saveCopy(output: EncodedOutput, source: SourceImage, destination: SaveDestination): SaveResult {
+        val result = saveCopyImpl(output, source, destination)
+        return if (result is SaveResult.Failed) {
+            result.copy(message = StorageMessages.worded(result.message, output.format is VideoFormat))
+        } else {
+            result
+        }
+    }
+
+    private suspend fun saveCopyImpl(output: EncodedOutput, source: SourceImage, destination: SaveDestination): SaveResult =
         withContext(Dispatchers.IO) {
             if (!outputIsIntact(output.file, output.sizeBytes)) {
                 return@withContext SaveResult.Failed(ItemReason.UNKNOWN, StorageMessages.OUTPUT_MISSING)
@@ -62,14 +86,18 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
     }
 
     override suspend fun cleanupOrphans() = withContext(Dispatchers.IO) {
+        Album.entries.forEach(::cleanupOrphans)
+    }
+
+    private fun cleanupOrphans(album: Album) {
         val ids = try {
-            queryOwnPendingIds()
+            queryOwnPendingIds(album)
         } catch (e: Exception) {
             // MediaStore unavailable or query rejected: nothing we can safely clean now.
             emptyList()
         }
         for (id in ids) {
-            val uri = ContentUris.withAppendedId(collection, id)
+            val uri = ContentUris.withAppendedId(album.collection, id)
             if (uri in StorageLocks.inFlightAlbumRows) continue
             try {
                 resolver.delete(uri, null, null)
@@ -97,13 +125,14 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
         if (Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED) {
             return SaveResult.Failed(ItemReason.DESTINATION_UNAVAILABLE, StorageMessages.ALBUM_UNAVAILABLE)
         }
+        val album = Album.of(mimeType)
         var row: Uri? = null
         try {
             var chosenName = desiredName
             row = StorageLocks.naming.withLock {
-                val taken = existingAlbumNameKeys(StorageRules.baseName(desiredName))
+                val taken = existingAlbumNameKeys(album, StorageRules.baseName(desiredName))
                 chosenName = FileNaming.uniqueName(desiredName) { StorageRules.nameKey(it) in taken }
-                resolver.insert(collection, pendingValues(chosenName, mimeType, file))?.also { StorageLocks.inFlightAlbumRows += it }
+                resolver.insert(album.collection, pendingValues(album, chosenName, mimeType, file))?.also { StorageLocks.inFlightAlbumRows += it }
             } ?: return SaveResult.Failed(ItemReason.DESTINATION_UNAVAILABLE, StorageMessages.ALBUM_UNAVAILABLE)
 
             currentCoroutineContext().ensureActive()
@@ -133,7 +162,7 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
             row = null
             StorageLocks.inFlightAlbumRows -= published
             return SaveResult.Saved(
-                SavedOutput(published, finalName ?: chosenName, StorageRules.ALBUM_LOCATION_LABEL, size),
+                SavedOutput(published, finalName ?: chosenName, album.label, size),
             )
         } catch (t: Throwable) {
             row?.let { uri -> withContext(NonCancellable) { deleteQuietly(uri) } }
@@ -152,18 +181,31 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
         }
     }
 
-    private fun pendingValues(name: String, mimeType: String, file: File): ContentValues {
+    private fun pendingValues(album: Album, name: String, mimeType: String, file: File): ContentValues {
         val nowMillis = System.currentTimeMillis()
         return ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, StorageRules.ALBUM_RELATIVE_PATH)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, album.path)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
             put(MediaStore.MediaColumns.DATE_ADDED, nowMillis / 1000)
             put(MediaStore.MediaColumns.DATE_MODIFIED, nowMillis / 1000)
             // Keep the photo in its place on the gallery timeline: use the capture time when metadata was kept.
-            captureTimeMillis(file)?.let { put(MediaStore.Images.ImageColumns.DATE_TAKEN, it) }
+            val taken = if (album == Album.VIDEOS) videoCaptureTimeMillis(file) else captureTimeMillis(file)
+            taken?.let { put(MediaStore.MediaColumns.DATE_TAKEN, it) }
             // WIDTH/HEIGHT/ORIENTATION are filled in by the media scanner from the file itself.
+        }
+    }
+
+    private fun videoCaptureTimeMillis(file: File): Long? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.path)
+            StorageRules.parseVideoDate(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))
+        } catch (_: Exception) {
+            null
+        } finally {
+            retriever.release()
         }
     }
 
@@ -183,25 +225,25 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
      * still occupy their file names. Without media permissions only our own entries are visible; MediaStore
      * itself renames on collision with other apps' files, which we read back.
      */
-    private fun existingAlbumNameKeys(baseName: String): Set<String> {
+    private fun existingAlbumNameKeys(album: Album, baseName: String): Set<String> {
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND " +
             "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ? ESCAPE '${StorageRules.LIKE_ESCAPE}'"
-        val args = arrayOf(StorageRules.ALBUM_RELATIVE_PATH, StorageRules.likePrefixPattern(baseName))
+        val args = arrayOf(album.path, StorageRules.likePrefixPattern(baseName))
         val projection = arrayOf(MediaStore.MediaColumns.DISPLAY_NAME)
         val keys = HashSet<String>()
-        queryAlbum(projection, selection, args, matchPendingOnly = false)?.use { c ->
+        queryAlbum(album, projection, selection, args, matchPendingOnly = false)?.use { c ->
             val col = c.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
             while (col >= 0 && c.moveToNext()) c.getString(col)?.let { keys += StorageRules.nameKey(it) }
         }
         return keys
     }
 
-    private fun queryOwnPendingIds(): List<Long> {
+    private fun queryOwnPendingIds(album: Album): List<Long> {
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND " +
             "${MediaStore.MediaColumns.IS_PENDING} = 1 AND ${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ?"
-        val args = arrayOf(StorageRules.ALBUM_RELATIVE_PATH, context.packageName)
+        val args = arrayOf(album.path, context.packageName)
         val ids = ArrayList<Long>()
-        queryAlbum(arrayOf(MediaStore.MediaColumns._ID), selection, args, matchPendingOnly = true)?.use { c ->
+        queryAlbum(album, arrayOf(MediaStore.MediaColumns._ID), selection, args, matchPendingOnly = true)?.use { c ->
             val col = c.getColumnIndex(MediaStore.MediaColumns._ID)
             while (col >= 0 && c.moveToNext()) ids += c.getLong(col)
         }
@@ -211,6 +253,7 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
     /** Album query that sees pending rows on every supported API level. */
     @Suppress("DEPRECATION")
     private fun queryAlbum(
+        album: Album,
         projection: Array<String>,
         selection: String,
         args: Array<String>,
@@ -225,10 +268,10 @@ class MediaStoreOutputSaver(private val context: Context) : OutputSaver {
             )
             if (!matchPendingOnly) putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
         }
-        resolver.query(collection, projection, queryArgs, null)
+        resolver.query(album.collection, projection, queryArgs, null)
     } else {
         // API 29: setIncludePending exposes our own pending rows (the only ones we may see anyway).
-        resolver.query(MediaStore.setIncludePending(collection), projection, selection, args, null)
+        resolver.query(MediaStore.setIncludePending(album.collection), projection, selection, args, null)
     }
 
     // ---------------------------------------------------------------------------------------------------------

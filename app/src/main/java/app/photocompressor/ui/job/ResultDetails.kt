@@ -1,5 +1,6 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,12 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.photocompressor.R
-import app.photocompressor.model.ImageFormat
+import app.photocompressor.model.MediaContainer
 import app.photocompressor.model.ItemStatus
 import app.photocompressor.model.JobItem
 import app.photocompressor.model.SaveMode
@@ -23,11 +23,11 @@ import app.photocompressor.ui.components.Fmt
 /** Headline for an item that has a saved output; wording never conflates copies with freed space. */
 @Composable
 fun JobItem.outputHeadline(saveMode: SaveMode): String = when {
-    status == ItemStatus.REPLACED -> stringResource(R.string.flows_result_replaced)
-    status == ItemStatus.TARGET_NOT_MET -> stringResource(R.string.flows_result_closest_saved)
-    originalDeletionPending -> stringResource(R.string.flows_result_new_format_saved)
-    saveMode == SaveMode.COPY -> stringResource(R.string.flows_result_copy_saved)
-    else -> stringResource(R.string.flows_result_saved_new_file)
+    status == ItemStatus.REPLACED -> mediaString(R.string.flows_result_replaced)
+    status == ItemStatus.TARGET_NOT_MET -> mediaString(R.string.flows_result_closest_saved)
+    originalDeletionPending -> mediaString(R.string.flows_result_new_format_saved)
+    saveMode == SaveMode.COPY -> mediaString(R.string.flows_result_copy_saved)
+    else -> mediaString(R.string.flows_result_saved_new_file)
 }
 
 /**
@@ -41,29 +41,29 @@ fun ItemSizeDetails(item: JobItem, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (original != null && output != null) {
             Row(Modifier.fillMaxWidth()) {
-                SizeCell(stringResource(R.string.flows_label_original), Fmt.bytes(original), Modifier.weight(1f))
+                SizeCell(mediaString(R.string.flows_label_original), Fmt.bytes(original), Modifier.weight(1f))
                 Text("→", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(0.3f), textAlign = TextAlign.Center)
-                SizeCell(stringResource(R.string.flows_label_compressed), Fmt.bytes(output), Modifier.weight(1f))
+                SizeCell(mediaString(R.string.flows_label_compressed), Fmt.bytes(output), Modifier.weight(1f))
             }
             val saved = Savings.bytesSaved(original, output)
             val pct = Fmt.percent(Savings.reductionPercent(original, output))
             when {
                 saved < 0 -> Text(
-                    stringResource(R.string.flows_result_larger, Fmt.bytes(-saved)),
+                    mediaString(R.string.flows_result_larger, Fmt.bytes(-saved)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
                 item.status == ItemStatus.REPLACED -> Text(
-                    stringResource(R.string.flows_result_space_freed, Fmt.bytes(item.freedBytes.takeIf { it > 0 } ?: saved), pct),
+                    mediaString(R.string.flows_result_space_freed, Fmt.bytes(item.freedBytes.takeIf { it > 0 } ?: saved), pct),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 else -> {
                     Text(
-                        stringResource(R.string.flows_result_smaller_by, Fmt.bytes(saved), pct),
+                        mediaString(R.string.flows_result_smaller_by, Fmt.bytes(saved), pct),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        stringResource(
+                        mediaString(
                             if (item.originalDeletionPending) R.string.flows_result_potential_note_pending
                             else R.string.flows_result_potential_note,
                         ),
@@ -74,19 +74,19 @@ fun ItemSizeDetails(item: JobItem, modifier: Modifier = Modifier) {
             }
         }
         FactLine(
-            stringResource(R.string.flows_label_original),
+            mediaString(R.string.flows_label_original),
             dimsAndFormat(item.originalWidth, item.originalHeight, item.originalFormat),
         )
         if (item.outputUri != null) {
             FactLine(
-                stringResource(R.string.flows_label_compressed),
+                mediaString(R.string.flows_label_compressed),
                 dimsAndFormat(item.outputWidth, item.outputHeight, item.outputFormat),
             )
             val location = listOfNotNull(item.outputLocation, item.outputDisplayName).joinToString(" / ")
-            if (location.isNotBlank()) FactLine(stringResource(R.string.flows_label_saved_to), location)
+            if (location.isNotBlank()) FactLine(mediaString(R.string.flows_label_saved_to), location)
         }
         if (item.freedBytes > 0 && item.status != ItemStatus.REPLACED) {
-            FactLine(stringResource(R.string.flows_label_space_freed), Fmt.bytes(item.freedBytes))
+            FactLine(mediaString(R.string.flows_label_space_freed), Fmt.bytes(item.freedBytes))
         }
     }
 }
@@ -108,12 +108,12 @@ fun FactLine(label: String, value: String) {
 }
 
 @Composable
-private fun dimsAndFormat(width: Int?, height: Int?, format: ImageFormat?): String {
+private fun dimsAndFormat(width: Int?, height: Int?, format: MediaContainer?): String {
     val parts = buildList {
         if (width != null && height != null) add(Fmt.dimensions(width, height))
         format?.let { add(it.displayName) }
     }
-    return if (parts.isEmpty()) stringResource(R.string.flows_unknown) else parts.joinToString(" · ")
+    return if (parts.isEmpty()) mediaString(R.string.flows_unknown) else parts.joinToString(" · ")
 }
 
 /** One-line "2.1 MB → 900 KB · 57.1% smaller" summary for list rows, or null when there is no output. */
@@ -124,9 +124,9 @@ fun JobItem.sizeSummary(): String? {
     if (outputUri == null) return null
     val saved = Savings.bytesSaved(original, output)
     val change = if (saved >= 0) {
-        stringResource(R.string.flows_row_smaller, Fmt.percent(Savings.reductionPercent(original, output)))
+        mediaString(R.string.flows_row_smaller, Fmt.percent(Savings.reductionPercent(original, output)))
     } else {
-        stringResource(R.string.flows_row_larger, Fmt.percent(-Savings.reductionPercent(original, output)))
+        mediaString(R.string.flows_row_larger, Fmt.percent(-Savings.reductionPercent(original, output)))
     }
     return "${Fmt.bytes(original)} → ${Fmt.bytes(output)} · $change"
 }

@@ -102,9 +102,18 @@ HEIC / HEIF	Yes, when decodable on device	When supported	Detect device capabilit
 
 - Correctly recognize formats using MIME/type and actual file content rather than filename extension alone.
 - Do not silently flatten or discard frames from animated or multi-image files.
-- No requirement for video, animated GIF/WebP, RAW, PDF, or document compression in the initial release.
+- Video is covered in section 5.1. No requirement for animated GIF/WebP, RAW, PDF, or document compression in the initial release.
 - Clearly report unsupported, corrupted, inaccessible, or incompatible images without crashing or stopping the entire batch.
 - Correctly handle orientation from EXIF metadata. Preserve supported color profiles and image characteristics where possible; clearly disclose incompatible conversions, including transparency or HDR/color limitations.
+5.1 Videos
+- One or more videos per job, chosen with the system picker, Browse files or the share sheet. No folder scanning.
+- Output is MP4: H.264, or HEVC when the source is HEVC and the device has a hardware HEVC encoder.
+- Options: High quality, Balanced or Smallest; a maximum resolution (never enlarged); remove audio.
+- A video that can't get meaningfully smaller is skipped. A larger result never replaces an original.
+- The capture date is kept. The stored location is removed, and the result says so.
+- Copies are saved to Movies/Compressed Videos or a chosen folder. Replacing follows the same safety rules as photos; videos whose extra audio, video or subtitle tracks, resolution or HDR colors would be lost are never replaced.
+- A video that needs more free space than the device has fails on its own, saying how much is needed; the rest of the job continues.
+- Speed matters: use the device's hardware encoder, and warn when it has none.
 6. File saving and original-photo safety
 6.1 Save as new copies (default)
 - Compressed images must be saved as actual, accessible files, not only kept in the app cache.
@@ -208,7 +217,7 @@ The app must be free and fully offline.
 - Do not request the INTERNET permission if no feature requires it.
 - Photos and processing data must stay on the device. Opening or sharing a result is allowed only as an explicit user action.
 - If a system picker exposes a cloud-backed photo that is not available offline, show a clear message and do not depend on downloading it.
-- No additional photo editor, filters, camera capture workflow, social features, or video compression is required.
+- No additional photo editor, filters, camera capture workflow, or social features are required.
 11. Error handling
 Scenario	Required behavior
 Photo already optimized	Skip it and report that further suitable compression was not possible.

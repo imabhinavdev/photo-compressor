@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.CancellationSignal
 import android.os.OperationCanceledException
@@ -48,7 +49,7 @@ internal object ThumbnailLoader {
         val bitmap = withContext(dispatcher) {
             loadPlatformThumbnail(context, uri, size) ?: run {
                 currentCoroutineContext().ensureActive()
-                decodeSampled(context, uri, size)
+                decodeSampled(context, uri, size) ?: videoFrame(context, uri, size)
             }
         }
         if (bitmap != null) cache.put(key(uri, sizePx), bitmap)
@@ -76,6 +77,22 @@ internal object ThumbnailLoader {
             null
         } finally {
             handle?.dispose()
+        }
+    }
+
+    /** Fallback for videos from providers without thumbnails (e.g. "Browse files" on device storage). */
+    private fun videoFrame(context: Context, uri: Uri, size: Int): Bitmap? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(context, uri)
+            retriever.getScaledFrameAtTime(-1, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, size, size)
+        } catch (e: RuntimeException) {
+            // Not a video, unreadable, or no access: there is simply no preview.
+            null
+        } catch (e: OutOfMemoryError) {
+            null
+        } finally {
+            retriever.release()
         }
     }
 

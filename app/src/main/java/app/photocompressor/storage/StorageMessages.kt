@@ -23,13 +23,23 @@ internal object StorageMessages {
     const val REPLACE_SOURCE_UNREADABLE =
         "The original photo can't be opened anymore — it may have been moved or deleted. Nothing was changed."
     const val REPLACE_FAILED_RESTORED =
-        "Replacing the photo failed, so the original was restored unchanged. You can save a copy instead."
+        "Replacing the photo failed, so the original was restored. You can save a copy instead."
 
-    fun replaceFailedRecoveryCopy(location: String, name: String) =
-        "Replacing the photo failed and the original couldn't be restored in place. A copy of the original was " +
+    fun replaceFailedRecoveryCopy(location: String, name: String, video: Boolean = false) =
+        "Replacing the ${if (video) "video" else "photo"} failed and the original couldn't be restored in place. A copy of the original was " +
             "saved to $location as $name."
 
     const val REPLACE_FAILED_BACKUP_KEPT =
         "Replacing the photo failed and the original couldn't be restored in place. A backup of the original is " +
             "kept inside the app and will be restored automatically next time."
+
+    /** Fixed messages that name the kind of file. Built messages are excluded: they contain file names. */
+    private val NAMES_KIND = setOf(
+        NO_SPACE, ALBUM_UNAVAILABLE, SAVE_FAILED, PICKER_READ_ONLY, REPLACE_UNSUPPORTED, REPLACE_DENIED,
+        REPLACE_SOURCE_UNREADABLE, REPLACE_FAILED_RESTORED, REPLACE_FAILED_BACKUP_KEPT,
+    )
+
+    /** [message], saying "video" instead of "photo" when [video]. */
+    fun worded(message: String, video: Boolean): String =
+        if (video && message in NAMES_KIND) message.replace("photo", "video").replace("Photo", "Video") else message
 }

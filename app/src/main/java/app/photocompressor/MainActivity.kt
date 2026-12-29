@@ -1,10 +1,13 @@
 package app.photocompressor
 
+import app.photocompressor.ui.navigateToSharedVideos
+import app.photocompressor.ui.SharedVideoInbox
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -27,7 +30,7 @@ import app.photocompressor.ui.AppNavHost
 import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.ui.navigateToJob
 import app.photocompressor.ui.navigateToSharedPhotos
-import app.photocompressor.ui.sharedImageUris
+import app.photocompressor.ui.sharedMedia
 import app.photocompressor.ui.theme.PhotoCompressorTheme
 import app.photocompressor.ui.theme.isDarkTheme
 import kotlinx.coroutines.CancellationException
@@ -51,6 +54,8 @@ class MainActivity : ComponentActivity() {
 
     /** Photo counts of incoming shares; the photos themselves wait in [SharedPhotoInbox]. */
     private val shareRequests = Channel<Int>(Channel.CONFLATED)
+
+    private val videoShareRequests = Channel<Unit>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -97,6 +102,9 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(navController) {
                     shareRequests.receiveAsFlow().collect { count -> navController.navigateToSharedPhotos(count) }
                 }
+                LaunchedEffect(navController) {
+                    videoShareRequests.receiveAsFlow().collect { navController.navigateToSharedVideos() }
+                }
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     AppNavHost(navController = navController)
                 }
@@ -114,10 +122,17 @@ class MainActivity : ComponentActivity() {
         if (intent == null) return
         // Relaunching from Recents replays the original intent; don't jump back into an old job or share then.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        val shared = sharedImageUris(intent)
-        if (shared.isNotEmpty()) {
-            SharedPhotoInbox.offer(shared)
-            shareRequests.trySend(shared.size)
+        val shared = sharedMedia(intent) { uri -> runCatching { contentResolver.getType(uri) }.getOrNull() }
+        SharedPhotoInbox.offer(shared.photos)
+        SharedVideoInbox.offer(shared.videos)
+        if (shared.photos.isNotEmpty()) {
+            shareRequests.trySend(shared.photos.size)
+            // The two are set up separately; the videos wait until that screen is opened.
+            if (shared.videos.isNotEmpty()) Toast.makeText(this, R.string.video_shared_with_photos, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (shared.videos.isNotEmpty()) {
+            videoShareRequests.trySend(Unit)
             return
         }
         val jobId = intent.getLongExtra(EXTRA_JOB_ID, NO_JOB)

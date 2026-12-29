@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Photos are processed entirely on the device. INTERNET is used only to check GitHub Releases for a newer
+    <!-- Photos and videos are processed entirely on the device. INTERNET is used only to check GitHub Releases for a newer
          version and download its APK; REQUEST_INSTALL_PACKAGES lets the app hand that APK to the system installer. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -44,12 +44,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Share photos from a gallery straight into the app: one opens the single screen, several the batch. -->
+            <!-- Share photos or videos from a gallery straight into the app: one photo opens the single screen, several the
+                 batch, and videos the video screen. -->
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
 

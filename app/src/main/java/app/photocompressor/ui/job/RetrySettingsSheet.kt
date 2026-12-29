@@ -1,5 +1,7 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.ui.video.VideoOptionsPanel
+import app.photocompressor.mediaString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.photocompressor.R
 import app.photocompressor.engine.CodecCapabilities
@@ -52,8 +53,9 @@ fun RetrySettingsSheet(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.flows_adjust_title), style = MaterialTheme.typography.titleLarge)
-            CompressionOptionsPanel(
+            Text(mediaString(R.string.flows_adjust_title), style = MaterialTheme.typography.titleLarge)
+            if (settings.video != null) VideoOptionsPanel(settings.video, onChange = { onSettingsChange(settings.copy(video = it)) })
+            else CompressionOptionsPanel(
                 settings = settings,
                 onSettingsChange = onSettingsChange,
                 capabilities = capabilities,
@@ -62,8 +64,8 @@ fun RetrySettingsSheet(
                 showSaveOptions = false,
             )
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.flows_cancel)) }
-                Button(onClick = onRetry, enabled = !busy) { Text(stringResource(R.string.flows_retry_with_settings)) }
+                TextButton(onClick = onDismiss) { Text(mediaString(R.string.flows_cancel)) }
+                Button(onClick = onRetry, enabled = !busy) { Text(mediaString(R.string.flows_retry_with_settings)) }
             }
         }
     }

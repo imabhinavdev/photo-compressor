@@ -1,5 +1,6 @@
 package app.photocompressor.ui.home
 
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 fun HomeScreen(
     onCompressPhoto: () -> Unit,
     onCompressMultiple: () -> Unit,
+    onCompressVideos: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenJob: (Long) -> Unit,
 ) {
@@ -74,6 +76,7 @@ fun HomeScreen(
         onDismissUpdate = updater::dismiss,
         onCompressPhoto = onCompressPhoto,
         onCompressMultiple = onCompressMultiple,
+        onCompressVideos = onCompressVideos,
         onOpenSettings = onOpenSettings,
         onOpenJob = onOpenJob,
         onResume = viewModel::resume,
@@ -91,6 +94,7 @@ private fun HomeContent(
     onDismissUpdate: () -> Unit,
     onCompressPhoto: () -> Unit,
     onCompressMultiple: () -> Unit,
+    onCompressVideos: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenJob: (Long) -> Unit,
     onResume: (Long) -> Unit,
@@ -147,6 +151,12 @@ private fun HomeContent(
                     title = stringResource(R.string.shell_home_batch),
                     description = stringResource(R.string.shell_home_batch_desc),
                     onClick = onCompressMultiple,
+                )
+                PrimaryAction(
+                    icon = Icons.Outlined.VideoLibrary,
+                    title = stringResource(R.string.video_home),
+                    description = stringResource(R.string.video_home_desc),
+                    onClick = onCompressVideos,
                 )
                 if (!recent.isEmpty) {
                     RecentJobsCard(

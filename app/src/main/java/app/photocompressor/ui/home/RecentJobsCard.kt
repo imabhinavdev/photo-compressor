@@ -1,5 +1,9 @@
 package app.photocompressor.ui.home
 
+import androidx.compose.runtime.CompositionLocalProvider
+import app.photocompressor.LocalIsVideo
+import app.photocompressor.mediaString
+import app.photocompressor.mediaPlural
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,8 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,7 +47,7 @@ internal fun RecentJobsCard(
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Text(
-                stringResource(R.string.shell_recent_title),
+                mediaString(R.string.shell_recent_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -57,7 +59,7 @@ internal fun RecentJobsCard(
                 listOfNotNull(recent.lastFinished).map { it to RowKind.FINISHED }
             rows.forEachIndexed { index, (job, kind) ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                when (kind) {
+                CompositionLocalProvider(LocalIsVideo provides job.settings.isVideo) { when (kind) {
                     RowKind.ACTIVE -> ActiveJobRow(job, onOpen = { onOpenJob(job.jobId) })
                     RowKind.RESUMABLE -> ResumableJobRow(
                         job = job,
@@ -66,7 +68,7 @@ internal fun RecentJobsCard(
                         onResume = { onResume(job.jobId) },
                     )
                     RowKind.FINISHED -> FinishedJobRow(job, onOpen = { onOpenJob(job.jobId) })
-                }
+                } }
             }
         }
     }
@@ -80,7 +82,7 @@ private fun JobRow(onOpen: () -> Unit, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(onClickLabel = stringResource(R.string.shell_recent_open), onClick = onOpen)
+            .clickable(onClickLabel = mediaString(R.string.shell_recent_open), onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) { content() }
@@ -89,22 +91,22 @@ private fun JobRow(onOpen: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 private fun ActiveJobRow(job: JobSnapshot, onOpen: () -> Unit) = JobRow(onOpen) {
     val title = when {
-        job.status == JobStatus.SCANNING -> stringResource(R.string.shell_recent_scanning)
-        job.kind == JobKind.SINGLE -> stringResource(R.string.shell_recent_active_single)
-        else -> stringResource(R.string.shell_recent_active_batch)
+        job.status == JobStatus.SCANNING -> mediaString(R.string.shell_recent_scanning)
+        job.kind == JobKind.SINGLE -> mediaString(R.string.shell_recent_active_single)
+        else -> mediaString(R.string.shell_recent_active_batch)
     }
     Text(title, style = MaterialTheme.typography.titleMedium)
     when {
         job.status == JobStatus.SCANNING -> {
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(
-                pluralStringResource(R.plurals.shell_recent_found, job.total, job.total),
+                mediaPlural(R.plurals.shell_recent_found, job.total, job.total),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         job.total <= 0 || job.status == JobStatus.QUEUED && job.processed == 0 -> {
             LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(stringResource(R.string.shell_recent_starting), style = MaterialTheme.typography.bodyMedium)
+            Text(mediaString(R.string.shell_recent_starting), style = MaterialTheme.typography.bodyMedium)
         }
         else -> {
             LinearProgressIndicator(
@@ -112,7 +114,7 @@ private fun ActiveJobRow(job: JobSnapshot, onOpen: () -> Unit) = JobRow(onOpen) 
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                stringResource(
+                mediaString(
                     R.string.shell_recent_progress,
                     job.processed,
                     job.total,
@@ -140,20 +142,20 @@ private fun ResumableJobRow(job: JobSnapshot, resuming: Boolean, onOpen: () -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    stringResource(
+                    mediaString(
                         if (job.status == JobStatus.PAUSED_LOW_STORAGE) R.string.shell_recent_paused_storage
                         else R.string.shell_recent_interrupted,
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    stringResource(R.string.shell_recent_done_of, job.processed, job.total),
+                    mediaString(R.string.shell_recent_done_of, job.processed, job.total),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Spacer(Modifier.width(12.dp))
             FilledTonalButton(onClick = onResume, enabled = !resuming) {
-                Text(stringResource(R.string.shell_recent_resume))
+                Text(mediaString(R.string.shell_recent_resume))
             }
         }
         job.statusMessage?.takeIf { it.isNotBlank() }?.let {
@@ -164,14 +166,14 @@ private fun ResumableJobRow(job: JobSnapshot, resuming: Boolean, onOpen: () -> U
 @Composable
 private fun FinishedJobRow(job: JobSnapshot, onOpen: () -> Unit) = JobRow(onOpen) {
     Text(
-        stringResource(
+        mediaString(
             if (job.status == JobStatus.CANCELED) R.string.shell_recent_last_canceled
             else R.string.shell_recent_last_done,
         ),
         style = MaterialTheme.typography.titleMedium,
     )
     Text(
-        stringResource(
+        mediaString(
             R.string.shell_recent_counts,
             job.compressed + job.replaced,
             job.skipped,
@@ -182,7 +184,7 @@ private fun FinishedJobRow(job: JobSnapshot, onOpen: () -> Unit) = JobRow(onOpen
     val attention = job.targetNotMet + job.notReplaced
     if (attention > 0) {
         Text(
-            pluralStringResource(R.plurals.shell_recent_attention, attention, attention),
+            mediaPlural(R.plurals.shell_recent_attention, attention, attention),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -190,14 +192,14 @@ private fun FinishedJobRow(job: JobSnapshot, onOpen: () -> Unit) = JobRow(onOpen
     if (job.comparableOriginalBytes > 0 && saved > 0) {
         // Copies don't free space by themselves: label this as the reduction of the compressed versions.
         Text(
-            stringResource(R.string.shell_recent_smaller, Fmt.bytes(saved), Fmt.percent(job.reductionPercent)),
+            mediaString(R.string.shell_recent_smaller, Fmt.bytes(saved), Fmt.percent(job.reductionPercent)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )
     }
     if (job.freedBytes > 0) {
         Text(
-            stringResource(R.string.shell_recent_freed, Fmt.bytes(job.freedBytes)),
+            mediaString(R.string.shell_recent_freed, Fmt.bytes(job.freedBytes)),
             style = MaterialTheme.typography.bodyMedium,
         )
     }

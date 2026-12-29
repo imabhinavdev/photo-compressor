@@ -222,6 +222,7 @@
         <item quantity="one">%1$d original deleted</item>
         <item quantity="other">%1$d originals deleted</item>
     </plurals>
+    <string name="flows_msg_no_original_deleted">Nothing was deleted. Either the new file is no longer there, or the original can\'t be deleted from here.</string>
     <string name="flows_msg_cancel_failed">Couldn\'t cancel the job.</string>
     <string name="flows_msg_delete_failed">Couldn\'t delete the originals.</string>
     <string name="flows_msg_keep_failed">Couldn\'t update the job.</string>

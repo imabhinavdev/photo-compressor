@@ -9,10 +9,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 enum class ImageFormat(
-    val mimeType: String,
-    val extension: String,
-    val displayName: String,
-) {
+    override val mimeType: String,
+    override val extension: String,
+    override val displayName: String,
+) : MediaContainer {
     JPEG("image/jpeg", "jpg", "JPEG"),
     PNG("image/png", "png", "PNG"),
     WEBP("image/webp", "webp", "WebP"),

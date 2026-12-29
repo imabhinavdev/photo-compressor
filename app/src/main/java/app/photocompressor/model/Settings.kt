@@ -113,6 +113,9 @@ sealed interface SaveDestination {
 
     companion object {
         const val ALBUM_NAME = "Compressed Photos"
+
+        /** Album used instead of [ALBUM_NAME] by video jobs, under Movies/. */
+        const val VIDEO_ALBUM_NAME = "Compressed Videos"
     }
 }
 
@@ -132,8 +135,23 @@ data class SaveSettings(
     val destination: SaveDestination = SaveDestination.Album,
 )
 
+/** Largest allowed short side of the output, in pixels. Videos are never enlarged. */
+@Serializable
+enum class VideoResolution(val shortSide: Int?) { ORIGINAL(null), P1080(1080), P720(720), P480(480) }
+
+@Serializable
+data class VideoSettings(
+    val preset: Preset = Preset.BALANCED,
+    val maxResolution: VideoResolution = VideoResolution.ORIGINAL,
+    val removeAudio: Boolean = false,
+)
+
 @Serializable
 data class JobSettings(
     val compression: CompressionSettings = CompressionSettings(),
     val save: SaveSettings = SaveSettings(),
-)
+    /** Non-null makes this a video job; [compression] is then ignored. Absent in jobs stored by older versions. */
+    val video: VideoSettings? = null,
+) {
+    val isVideo: Boolean get() = video != null
+}

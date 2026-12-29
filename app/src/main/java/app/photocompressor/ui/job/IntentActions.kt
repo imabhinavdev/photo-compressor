@@ -1,5 +1,6 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaRes
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
@@ -15,7 +16,7 @@ import app.photocompressor.R
  */
 object IntentActions {
 
-    /** Opens an image in the user's viewer with a temporary read grant. */
+    /** Opens an image (or a video, given its MIME type) in the user's viewer with a temporary read grant. */
     fun openImage(context: Context, uri: Uri, mimeType: String?): Boolean {
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, mimeType ?: "image/*")
@@ -33,7 +34,7 @@ object IntentActions {
             clipData = ClipData.newUri(context.contentResolver, "image", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(send, context.getString(R.string.flows_share_chooser_title))
+        val chooser = Intent.createChooser(send, context.getString(mediaRes(R.string.flows_share_chooser_title, type.startsWith("video/"))))
         return launch(context, chooser)
     }
 

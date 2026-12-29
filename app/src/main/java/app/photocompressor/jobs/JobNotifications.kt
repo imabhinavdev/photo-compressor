@@ -1,5 +1,6 @@
 package app.photocompressor.jobs
 
+import app.photocompressor.mediaRes
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -49,7 +50,7 @@ internal class JobNotifications(context: Context) {
     }
 
     /** Ongoing progress notification; [cancelIntent] is WorkManager's cancel PendingIntent for this worker. */
-    fun progress(jobId: Long, snapshot: JobSnapshot?, scanningFolder: String?, cancelIntent: PendingIntent): Notification {
+    fun progress(jobId: Long, snapshot: JobSnapshot?, scanningFolder: String?, cancelIntent: PendingIntent, itemFraction: Float = 0f): Notification {
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_stat_compress)
             .setOngoing(true)
@@ -77,7 +78,7 @@ internal class JobNotifications(context: Context) {
                 }
                 val failed = snapshot.failed + snapshot.notReplaced
                 builder
-                    .setContentTitle(context.getString(title))
+                    .setContentTitle(context.getString(mediaRes(title, snapshot.settings.isVideo)))
                     .setContentText(
                         context.getString(
                             R.string.jobs_notif_text_progress,
@@ -85,7 +86,11 @@ internal class JobNotifications(context: Context) {
                         ),
                     )
                     .setSubText(snapshot.currentItemName)
-                    .setProgress(snapshot.total.coerceAtLeast(1), snapshot.processed, snapshot.total == 0)
+                    .setProgress(
+                        snapshot.total.coerceAtLeast(1) * 100,
+                        (snapshot.processed * 100 + (itemFraction * 100).toInt()).coerceAtMost(snapshot.total.coerceAtLeast(1) * 100),
+                        snapshot.total == 0,
+                    )
             }
         }
         return builder.build()

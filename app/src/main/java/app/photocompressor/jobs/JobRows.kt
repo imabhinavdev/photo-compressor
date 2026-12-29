@@ -5,7 +5,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import app.photocompressor.jobs.JobSchema.Items
 import app.photocompressor.jobs.JobSchema.Jobs
-import app.photocompressor.model.ImageFormat
+import app.photocompressor.model.MediaContainer
 import app.photocompressor.model.ItemReason
 import app.photocompressor.model.ItemStatus
 import app.photocompressor.model.JobItem
@@ -46,7 +46,7 @@ internal data class WorkItem(
 internal data class UnscannedFolder(val sourceId: Long, val folder: SelectedSource.Folder)
 
 /** An item whose converted original awaits user-confirmed deletion. */
-internal data class PendingDeletion(val itemId: Long, val sourceUri: String, val originalBytes: Long?)
+internal data class PendingDeletion(val itemId: Long, val sourceUri: String, val originalBytes: Long?, val outputUri: String?)
 
 /** Outcome of re-queuing items for a retry. */
 internal data class RequeueResult(val requeued: Int, val previousStatus: JobStatus)
@@ -135,7 +135,7 @@ internal class ItemReader(cursor: Cursor) {
             originalBytes = c.longOrNull(origBytes),
             originalWidth = c.intOrNull(origW),
             originalHeight = c.intOrNull(origH),
-            originalFormat = c.stringOrNull(origFmt)?.let { enumOr<ImageFormat>(it, ImageFormat.JPEG) },
+            originalFormat = c.stringOrNull(origFmt).let(MediaContainer::fromName),
             status = enumOr(c.getString(status), ItemStatus.FAILED),
             reason = enumOr(c.getString(reason), ItemReason.UNKNOWN),
             message = c.stringOrNull(message),
@@ -145,7 +145,7 @@ internal class ItemReader(cursor: Cursor) {
             outputBytes = c.longOrNull(outBytes),
             outputWidth = c.intOrNull(outW),
             outputHeight = c.intOrNull(outH),
-            outputFormat = c.stringOrNull(outFmt)?.let { enumOr<ImageFormat>(it, ImageFormat.JPEG) },
+            outputFormat = c.stringOrNull(outFmt).let(MediaContainer::fromName),
             freedBytes = c.getLong(freed),
             originalDeletionPending = c.getInt(deletionPending) != 0,
             attempts = c.getInt(attempts),

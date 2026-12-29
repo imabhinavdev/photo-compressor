@@ -95,6 +95,12 @@ interface OriginalReplacer {
     ): ReplaceResult
 
     /**
+     * Restores originals whose replacement was cut short because the app was killed. Must run before such an
+     * original is read again. Does its work once per process; best effort.
+     */
+    suspend fun recoverInterrupted()
+
+    /**
      * Deletes originals the user explicitly confirmed (converted-format case). Returns the URIs actually deleted.
      * Uses DocumentsContract.deleteDocument for SAF document URIs; never touches anything else.
      */

@@ -1,5 +1,7 @@
 package app.photocompressor.storage
 
+import app.photocompressor.model.VideoFormat
+import android.media.MediaMetadataRetriever
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -11,7 +13,7 @@ import android.provider.DocumentsContract
 import app.photocompressor.engine.EncodedOutput
 import app.photocompressor.engine.SourceImage
 import app.photocompressor.engine.codec.FileNaming
-import app.photocompressor.model.ImageFormat
+import app.photocompressor.model.MediaContainer
 import app.photocompressor.model.ItemReason
 import app.photocompressor.model.SaveDestination
 import kotlinx.coroutines.CancellationException
@@ -58,19 +60,39 @@ class SafOriginalReplacer(
         parentTreeUri: Uri?,
         fallbackDestination: SaveDestination,
         allowLarger: Boolean,
+    ): ReplaceResult {
+        val result = replaceImpl(source, originalFormatMime, output, parentTreeUri, fallbackDestination, allowLarger)
+        return if (result is ReplaceResult.NotReplaced) {
+            result.copy(message = StorageMessages.worded(result.message, output.format is VideoFormat))
+        } else {
+            result
+        }
+    }
+
+    private suspend fun replaceImpl(
+        source: SourceImage,
+        originalFormatMime: String,
+        output: EncodedOutput,
+        parentTreeUri: Uri?,
+        fallbackDestination: SaveDestination,
+        allowLarger: Boolean,
     ): ReplaceResult = withContext(Dispatchers.IO) {
         StorageLocks.replace.withLock {
             recoverOnce()
             if (!outputIsIntact(output.file, output.sizeBytes) || !outputDecodes(output)) {
                 return@withLock ReplaceResult.NotReplaced(ItemReason.CORRUPT, StorageMessages.REPLACE_INVALID_OUTPUT)
             }
-            val originalFormat = ImageFormat.fromMimeType(originalFormatMime)
+            val originalFormat = MediaContainer.fromMimeType(originalFormatMime)
             if (originalFormat != output.format) {
                 replaceWithNewFormat(source, output, parentTreeUri, fallbackDestination, allowLarger)
             } else {
                 replaceInPlace(source, output, allowLarger)
             }
         }
+    }
+
+    override suspend fun recoverInterrupted() = withContext(Dispatchers.IO) {
+        StorageLocks.replace.withLock { recoverOnce() }
     }
 
     override suspend fun deleteOriginals(uris: List<Uri>): List<Uri> = withContext(Dispatchers.IO) {
@@ -203,7 +225,7 @@ class SafOriginalReplacer(
                 backups.discard(entry.backup)
                 notReplaced(
                     ItemReason.REPLACE_NOT_SUPPORTED,
-                    StorageMessages.replaceFailedRecoveryCopy(rescue.output.location, rescue.output.displayName),
+                    StorageMessages.replaceFailedRecoveryCopy(rescue.output.location, rescue.output.displayName, format is VideoFormat),
                 )
             }
             // Keep backup + journal: the next replacement run retries the in-place restore.
@@ -336,8 +358,22 @@ class SafOriginalReplacer(
 
     /** Cheap decode check of the staged output (bounds only), matching the engine's visual dimensions. */
     private fun outputDecodes(output: EncodedOutput): Boolean {
-        val (w, h) = boundsOf(output.file) ?: return false
+        val (w, h) = (if (output.format is VideoFormat) videoBoundsOf(output.file) else boundsOf(output.file)) ?: return false
         return (w == output.width && h == output.height) || (w == output.height && h == output.width)
+    }
+
+    private fun videoBoundsOf(file: File): Pair<Int, Int>? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.path)
+            val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
+            val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+            if (w != null && h != null && w > 0 && h > 0) w to h else null
+        } catch (_: Exception) {
+            null
+        } finally {
+            retriever.release()
+        }
     }
 
     private fun boundsOf(file: File): Pair<Int, Int>? {

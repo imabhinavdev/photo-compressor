@@ -1,5 +1,7 @@
 package app.photocompressor.jobs
 
+import app.photocompressor.mediaRes
+import app.photocompressor.engine.VideoEngine
 import android.content.Context
 import android.net.Uri
 import app.photocompressor.R
@@ -33,10 +35,14 @@ internal class ItemProcessor(
     private val engine: CompressionEngine,
     private val saver: OutputSaver,
     private val replacer: OriginalReplacer,
+    private val videoEngine: VideoEngine,
+    private val progress: ItemProgressTracker,
 ) {
-    private val texts = OutcomeTexts(
-        replacePickerReadOnly = context.getString(R.string.jobs_msg_replace_picker),
-        replaceUnsupported = context.getString(R.string.jobs_msg_replace_unsupported),
+    private fun text(res: Int, video: Boolean): String = context.getString(mediaRes(res, video))
+
+    private fun texts(video: Boolean) = OutcomeTexts(
+        replacePickerReadOnly = text(R.string.jobs_msg_replace_picker, video),
+        replaceUnsupported = text(R.string.jobs_msg_replace_unsupported, video),
     )
 
     /**
@@ -52,8 +58,13 @@ internal class ItemProcessor(
                 workDir.deleteRecursively()
                 workDir.mkdirs()
             }
-            if (settings.save.mode == SaveMode.COPY && !saver.isDestinationAvailable(settings.save.destination)) {
+            val replacing = settings.save.mode == SaveMode.REPLACE
+            // Encoding a video takes minutes: find out first whether its original can be replaced at all.
+            val support = if (settings.isVideo && replacing) replacer.replaceSupport(Uri.parse(item.sourceUri)) else ReplaceSupport.DOCUMENT_WRITABLE
+            if (!replacing && !saver.isDestinationAvailable(settings.save.destination)) {
                 failed(ItemReason.DESTINATION_UNAVAILABLE, context.getString(R.string.jobs_msg_destination_unavailable))
+            } else if (support == ReplaceSupport.PICKER_READ_ONLY) {
+                ItemUpdate(ItemStatus.NOT_REPLACED, ItemReason.REPLACE_NOT_SUPPORTED, texts(video = true).replacePickerReadOnly)
             } else {
                 val source = SourceImage(
                     uri = Uri.parse(item.sourceUri),
@@ -61,7 +72,12 @@ internal class ItemProcessor(
                     sizeBytes = item.originalBytes,
                     mimeType = item.mimeType,
                 )
-                val result = engine.compress(source, settings.compression, workDir)
+                val video = settings.video
+                val result = if (video == null) {
+                    engine.compress(source, settings.compression, workDir)
+                } else {
+                    videoEngine.compress(source, video, workDir, replacing, progress.reporter(jobId, item.id))
+                }
                 when (val plan = planEngineResult(result, settings)) {
                     is EnginePlan.Finish -> plan.update
                     is EnginePlan.Save -> {
@@ -69,8 +85,10 @@ internal class ItemProcessor(
                             val published = try {
                                 publish(plan, source, work, settings)
                             } catch (e: Exception) {
-                                errorUpdate(e)
+                                errorUpdate(e, settings.isVideo)
                             }
+                            // Give the space back first: recording the result needs some on a full device.
+                            withContext(Dispatchers.IO) { workDir.deleteRecursively() }
                             record(published)
                         }
                         return
@@ -80,28 +98,32 @@ internal class ItemProcessor(
         } catch (e: CancellationException) {
             throw e
         } catch (_: OutOfMemoryError) {
-            failed(ItemReason.OUT_OF_MEMORY, context.getString(R.string.jobs_msg_out_of_memory))
+            failed(ItemReason.OUT_OF_MEMORY, text(R.string.jobs_msg_out_of_memory, settings.isVideo))
         } catch (e: Exception) {
-            errorUpdate(e)
+            errorUpdate(e, settings.isVideo)
         } finally {
+            progress.clear(jobId)
             withContext(NonCancellable + Dispatchers.IO) { workDir.deleteRecursively() }
         }
         withContext(NonCancellable) { record(update) }
     }
 
-    private fun errorUpdate(e: Exception): ItemUpdate = when (e) {
+    private fun errorUpdate(e: Exception, video: Boolean): ItemUpdate = when (e) {
         is SecurityException, is java.io.FileNotFoundException ->
-            failed(ItemReason.ACCESS_DENIED, context.getString(R.string.jobs_msg_access_denied))
-        else -> failed(ItemReason.UNKNOWN, context.getString(R.string.jobs_msg_unexpected_item_error))
+            failed(ItemReason.ACCESS_DENIED, text(R.string.jobs_msg_access_denied, video))
+        else -> failed(ItemReason.UNKNOWN, text(R.string.jobs_msg_unexpected_item_error, video))
     }
 
     private suspend fun publish(plan: EnginePlan.Save, source: SourceImage, work: WorkItem, settings: JobSettings): ItemUpdate {
         val outcome: SaveOutcome = when (plan.kind) {
             SaveKind.COPY, SaveKind.CLOSEST_COPY -> saver.saveCopy(plan.output, source, settings.save.destination).toOutcome()
             SaveKind.REPLACE -> {
+                plan.output.keepOriginalReason?.let { why ->
+                    return finishAfterSave(plan, SaveOutcome.NotReplaced(ItemReason.REPLACE_NOT_SUPPORTED, why), work.item.displayName)
+                }
                 val support = replacer.replaceSupport(source.uri)
                 if (support != ReplaceSupport.DOCUMENT_WRITABLE) {
-                    return replaceUnsupportedUpdate(plan, support, texts)
+                    return replaceUnsupportedUpdate(plan, support, texts(settings.isVideo))
                 }
                 replacer.replace(
                     source = source,
@@ -120,7 +142,10 @@ internal class ItemProcessor(
 
     companion object {
         /** Root of all per-job scratch directories. */
-        fun workRoot(context: Context): File = File(context.cacheDir, "work")
+        fun workRoot(context: Context): File = File(context.noBackupFilesDir, "work")
+
+        /** Where scratch files used to live. Android empties the cache when storage runs low, even mid-job. */
+        fun legacyWorkRoot(context: Context): File = File(context.cacheDir, "work")
 
         fun jobWorkDir(context: Context, jobId: Long): File = File(workRoot(context), jobId.toString())
 

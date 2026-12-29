@@ -1,5 +1,6 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -56,15 +56,15 @@ fun ItemDetailSheet(
             }
             when {
                 item.status == ItemStatus.SKIPPED && item.reason == ItemReason.ALREADY_OPTIMIZED ->
-                    Text(stringResource(R.string.flows_skipped_optimized_body), style = MaterialTheme.typography.bodyMedium)
+                    Text(mediaString(R.string.flows_skipped_optimized_body), style = MaterialTheme.typography.bodyMedium)
                 item.status in PROBLEM_STATUSES || item.status == ItemStatus.SKIPPED -> {
                     Text(item.reasonText(), style = MaterialTheme.typography.bodyMedium)
                     item.reason.suggestionRes()?.let {
-                        Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(mediaString(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 else -> item.message?.takeIf { it.isNotBlank() }?.let {
-                    Text(stringResource(R.string.flows_label_notes, it), style = MaterialTheme.typography.bodySmall)
+                    Text(mediaString(R.string.flows_label_notes, it), style = MaterialTheme.typography.bodySmall)
                 }
             }
             ItemSizeDetails(item)
@@ -75,15 +75,15 @@ fun ItemDetailSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (item.status) {
                     ItemStatus.FAILED, ItemStatus.CANCELED -> FilledTonalButton(onClick = { actions.onRetry(item) }, enabled = !busy) {
-                        Text(stringResource(R.string.flows_try_again))
+                        Text(mediaString(R.string.flows_try_again))
                     }
                     ItemStatus.NOT_REPLACED -> FilledTonalButton(onClick = { actions.onSaveCopy(item) }, enabled = !busy) {
-                        Text(stringResource(R.string.flows_save_copy_instead))
+                        Text(mediaString(R.string.flows_save_copy_instead))
                     }
                     ItemStatus.TARGET_NOT_MET ->
                         if (item.outputUri == null && snapshot.settings.compression.targetUnmet == TargetUnmetPolicy.SKIP) {
                             FilledTonalButton(onClick = { actions.onKeepClosest(item) }, enabled = !busy) {
-                                Text(stringResource(R.string.flows_keep_closest_one))
+                                Text(mediaString(R.string.flows_keep_closest_one))
                             }
                         }
                     else -> Unit

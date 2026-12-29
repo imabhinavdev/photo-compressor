@@ -18,7 +18,7 @@ AGP 9.2.1 (built-in Kotlin; do NOT apply `org.jetbrains.kotlin.android`), Kotlin
 - **Dependencies available** (see `gradle/libs.versions.toml`): core-ktx, activity-compose, lifecycle
   (runtime-compose, viewmodel-compose, process), navigation-compose, work-runtime-ktx, exifinterface,
   heifwriter, documentfile, datastore-preferences, Compose BOM (material3, icons-extended), coroutines,
-  kotlinx-serialization-json, junit4 + coroutines-test for JVM unit tests. No Room/KSP, no Coil, no Hilt.
+  media3 (transformer, effect, common; video only), kotlinx-serialization-json, junit4 + coroutines-test for JVM unit tests. No Room/KSP, no Coil, no Hilt.
 - **Threads.** All decoding/encoding/IO on `Dispatchers.IO`/`Default`. Never block the main thread.
 - **Strings.** User-facing text is plain, non-technical, honest. Each UI module keeps its own
   `res/values/strings_<module>.xml` (prefix names with the module, e.g. `shell_`, `flows_`, `jobs_`).
@@ -133,6 +133,25 @@ choose JPEG in Manual to compress it")` — never silently convert):
   TargetNotMet. Never mark an output above target as success.
 - Resize via `ResizeMath.targetSize` on visual dimensions, high-quality downscale (`Bitmap.createScaledBitmap`
   with filtering, or ImageDecoder target size, in two steps when the ratio < 0.5).
+
+## Video
+- A job is a video job when `JobSettings.video` is set; `compression` is then ignored. Sources reuse
+  `SelectedSource.Image`, so the job database needed no migration. Formats of both kinds share `MediaContainer`.
+- `engine/video`: `VideoInspector` (facts from headers) → `VideoPlanner` (pure; codec, bitrate, resolution, or skip)
+  → `VideoTranscoder` (Media3 Transformer) → `TransformerVideoEngine` (verifies length and a decoded frame, applies
+  the size rule, adds notes). Transformer is driven from the main looper; its work runs on its own threads.
+- Media3 was chosen over FFmpeg because it uses the hardware encoder, is Apache 2.0 and adds about 1 MB. FFmpeg's better
+  compression comes from GPL software encoders that are far slower on phones.
+- `setAttemptStreamableOutputEnabled(false)`: the default reserves 400 KB per file.
+- Only the capture date is copied to the output; location and other metadata are dropped.
+- MOV and MP4 are told apart by content (`VideoFormat.sniff`), because an MP4 must not be written into a `.mov` file.
+- Work files (photos and videos) live in `noBackupFilesDir/work`, not the cache, which Android may empty when storage runs
+  low. `reconcile()` removes strays.
+- `OriginalReplacer.recoverInterrupted()` runs at app start and before every job, so an original left half-written by a
+  killed process is restored before anything reads it.
+- One video encodes at a time, across jobs. Per-file progress lives in `ItemProgressTracker` (memory only). An interrupted video restarts.
+- Texts that say "photo" have video versions in `strings_video.xml`, selected by `mediaString`/`mediaRes` (`MediaText.kt`).
+- `VideoSpeedBenchmark` measures speed on a real device; push clips to `/data/local/tmp/videobench/` first.
 
 ## Storage
 - **Copies (default)**: album via MediaStore (`Images.Media.EXTERNAL_CONTENT_URI` volume `external_primary`,

@@ -1,5 +1,8 @@
 package app.photocompressor
 
+import app.photocompressor.jobs.ItemProgressTracker
+import app.photocompressor.engine.video.TransformerVideoEngine
+import app.photocompressor.engine.VideoEngine
 import android.content.Context
 import app.photocompressor.engine.CodecCapabilities
 import app.photocompressor.engine.CompressionEngine
@@ -31,6 +34,8 @@ class AppGraph(context: Context) {
 
     val capabilities: CodecCapabilities by lazy { DeviceCodecCapabilities(app) }
     val engine: CompressionEngine by lazy { DefaultCompressionEngine(app, capabilities) }
+    val videoEngine: VideoEngine by lazy { TransformerVideoEngine(app) }
+    val itemProgress = ItemProgressTracker()
     val storageSpace: StorageSpace by lazy { AndroidStorageSpace(app) }
     val outputSaver: OutputSaver by lazy { MediaStoreOutputSaver(app) }
     val replacer: OriginalReplacer by lazy { SafOriginalReplacer(app, outputSaver, storageSpace) }

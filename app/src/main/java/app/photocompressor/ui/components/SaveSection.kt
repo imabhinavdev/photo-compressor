@@ -1,5 +1,7 @@
 package app.photocompressor.ui.components
 
+import app.photocompressor.LocalIsVideo
+import app.photocompressor.mediaString
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.photocompressor.R
 import app.photocompressor.model.SaveDestination
@@ -20,17 +21,17 @@ import app.photocompressor.model.SaveSettings
 /** Save mode (copies by default, replacement as an explained opt-in) and destination. */
 @Composable
 internal fun SaveSection(save: SaveSettings, onChange: (SaveSettings) -> Unit, isBatch: Boolean) {
-    SectionCard(title = stringResource(R.string.shell_save_title)) {
+    SectionCard(title = mediaString(R.string.shell_save_title)) {
         RadioGroup {
             RadioOptionRow(
-                title = stringResource(R.string.shell_save_copy),
-                description = stringResource(R.string.shell_save_copy_desc),
+                title = mediaString(R.string.shell_save_copy),
+                description = mediaString(R.string.shell_save_copy_desc),
                 selected = save.mode == SaveMode.COPY,
                 onClick = { onChange(save.copy(mode = SaveMode.COPY)) },
             )
             RadioOptionRow(
-                title = stringResource(R.string.shell_save_replace),
-                description = stringResource(
+                title = mediaString(R.string.shell_save_replace),
+                description = mediaString(
                     if (isBatch) R.string.shell_save_replace_desc_batch else R.string.shell_save_replace_desc_single,
                 ),
                 selected = save.mode == SaveMode.REPLACE,
@@ -38,11 +39,11 @@ internal fun SaveSection(save: SaveSettings, onChange: (SaveSettings) -> Unit, i
             )
         }
         if (save.mode == SaveMode.REPLACE) {
-            InfoNote(stringResource(R.string.shell_save_replace_warning), tone = NoteTone.WARNING)
+            InfoNote(mediaString(R.string.shell_save_replace_warning), tone = NoteTone.WARNING)
         }
 
         Text(
-            stringResource(
+            mediaString(
                 if (save.mode == SaveMode.COPY) R.string.shell_destination_title
                 else R.string.shell_destination_title_replace,
             ),
@@ -74,20 +75,20 @@ internal fun DestinationOptions(destination: SaveDestination, onDestinationChang
     val folder = destination as? SaveDestination.Folder
     RadioGroup {
         RadioOptionRow(
-            title = stringResource(R.string.shell_destination_album),
-            description = stringResource(R.string.shell_destination_album_desc, SaveDestination.ALBUM_NAME),
+            title = mediaString(R.string.shell_destination_album),
+            description = mediaString(R.string.shell_destination_album_desc, if (LocalIsVideo.current) SaveDestination.VIDEO_ALBUM_NAME else SaveDestination.ALBUM_NAME),
             selected = destination == SaveDestination.Album,
             onClick = { onDestinationChange(SaveDestination.Album) },
         )
         RadioOptionRow(
-            title = stringResource(R.string.shell_destination_folder),
-            description = folder?.displayName ?: stringResource(R.string.shell_destination_folder_none),
+            title = mediaString(R.string.shell_destination_folder),
+            description = folder?.displayName ?: mediaString(R.string.shell_destination_folder_none),
             selected = folder != null,
             onClick = { if (folder == null) pickFolder() },
             trailing = {
                 TextButton(onClick = pickFolder) {
                     Text(
-                        stringResource(
+                        mediaString(
                             if (folder == null) R.string.shell_destination_choose else R.string.shell_destination_change,
                         ),
                     )
@@ -96,6 +97,6 @@ internal fun DestinationOptions(destination: SaveDestination, onDestinationChang
         )
     }
     if (pickError) {
-        InfoNote(stringResource(R.string.shell_destination_error), tone = NoteTone.WARNING)
+        InfoNote(mediaString(R.string.shell_destination_error), tone = NoteTone.WARNING)
     }
 }

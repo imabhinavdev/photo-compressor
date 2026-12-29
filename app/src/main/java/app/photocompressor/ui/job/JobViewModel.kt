@@ -1,5 +1,7 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.model.VideoSettings
+import app.photocompressor.jobs.ItemProgress
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,6 +83,9 @@ class JobViewModel(
         .catch { emit(JobLoad.Missing) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), JobLoad.Loading)
 
+    val itemProgress: StateFlow<ItemProgress?> = repository.observeItemProgress(jobId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
     private val filter = MutableStateFlow(
         savedState.get<String>(KEY_FILTER)?.let { name -> ItemFilter.entries.firstOrNull { it.name == name } } ?: ItemFilter.ALL,
     )
@@ -150,17 +155,18 @@ class JobViewModel(
     fun retryWithEditedSettings(itemIds: List<Long>) {
         val edited = _retrySettings.value ?: return
         _retrySettings.value = null
-        retry(itemIds, compressionOverride = edited.compression)
+        retry(itemIds, compressionOverride = edited.compression, videoOverride = edited.video)
     }
 
     fun retry(
         itemIds: List<Long>,
         saveOverride: SaveSettings? = null,
         compressionOverride: CompressionSettings? = null,
+        videoOverride: VideoSettings? = null,
     ) {
         if (itemIds.isEmpty()) return
         act(R.string.flows_msg_retry_failed) {
-            repository.retry(jobId, itemIds, saveOverride, compressionOverride)
+            repository.retry(jobId, itemIds, saveOverride, compressionOverride, videoOverride)
             selectItem(null)
             setFilter(ItemFilter.ALL)
         }
@@ -168,7 +174,9 @@ class JobViewModel(
 
     fun confirmOriginalDeletions() = act(R.string.flows_msg_delete_failed) {
         val deleted = repository.confirmOriginalDeletions(jobId)
-        messageChannel.send(UiMessage.Plural(R.plurals.flows_msg_originals_deleted, deleted))
+        messageChannel.send(
+            if (deleted == 0) UiMessage.Text(R.string.flows_msg_no_original_deleted) else UiMessage.Plural(R.plurals.flows_msg_originals_deleted, deleted),
+        )
     }
 
     fun keepOriginals() = act(R.string.flows_msg_keep_failed) { repository.keepOriginals(jobId) }

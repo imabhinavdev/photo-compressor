@@ -1,5 +1,7 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaString
+import app.photocompressor.mediaPlural
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,12 +48,12 @@ fun BatchSummaryCard(snapshot: JobSnapshot, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                stringResource(if (snapshot.status == JobStatus.CANCELED) R.string.flows_summary_canceled else R.string.flows_summary_done),
+                mediaString(if (snapshot.status == JobStatus.CANCELED) R.string.flows_summary_canceled else R.string.flows_summary_done),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
             if (snapshot.status == JobStatus.CANCELED) {
-                Text(stringResource(R.string.flows_summary_canceled_body), style = MaterialTheme.typography.bodyMedium)
+                Text(mediaString(R.string.flows_summary_canceled_body), style = MaterialTheme.typography.bodyMedium)
             }
             val counts = listOf(
                 R.string.flows_count_selected to snapshot.total,
@@ -65,7 +65,7 @@ fun BatchSummaryCard(snapshot: JobSnapshot, modifier: Modifier = Modifier) {
                 R.string.flows_count_failed to snapshot.failed,
                 R.string.flows_count_canceled to snapshot.canceled,
             ).filter { it.second > 0 }
-            counts.forEach { (label, value) -> FactLine(stringResource(label), value.toString()) }
+            counts.forEach { (label, value) -> FactLine(mediaString(label), value.toString()) }
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             SavingsSection(snapshot)
         }
@@ -75,32 +75,32 @@ fun BatchSummaryCard(snapshot: JobSnapshot, modifier: Modifier = Modifier) {
 @Composable
 private fun SavingsSection(snapshot: JobSnapshot) {
     if (snapshot.comparableOriginalBytes <= 0) {
-        Text(stringResource(R.string.flows_summary_no_outputs), style = MaterialTheme.typography.bodyMedium)
+        Text(mediaString(R.string.flows_summary_no_outputs), style = MaterialTheme.typography.bodyMedium)
     } else {
-        FactLine(stringResource(R.string.flows_summary_original_total), Fmt.bytes(snapshot.comparableOriginalBytes))
-        FactLine(stringResource(R.string.flows_summary_output_total), Fmt.bytes(snapshot.comparableOutputBytes))
+        FactLine(mediaString(R.string.flows_summary_original_total), Fmt.bytes(snapshot.comparableOriginalBytes))
+        FactLine(mediaString(R.string.flows_summary_output_total), Fmt.bytes(snapshot.comparableOutputBytes))
         val saved = snapshot.potentialSavedBytes
         val pct = Fmt.percent(snapshot.reductionPercent)
         if (saved < 0) {
             Text(
-                stringResource(R.string.flows_summary_larger, Fmt.bytes(-saved)),
+                mediaString(R.string.flows_summary_larger, Fmt.bytes(-saved)),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.error,
             )
         } else if (snapshot.settings.save.mode == SaveMode.COPY) {
-            Text(stringResource(R.string.flows_summary_potential, Fmt.bytes(saved), pct), style = MaterialTheme.typography.titleSmall)
+            Text(mediaString(R.string.flows_summary_potential, Fmt.bytes(saved), pct), style = MaterialTheme.typography.titleSmall)
             Text(
-                stringResource(R.string.flows_summary_potential_note),
+                mediaString(R.string.flows_summary_potential_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            Text(stringResource(R.string.flows_summary_reduction, Fmt.bytes(saved), pct), style = MaterialTheme.typography.titleSmall)
+            Text(mediaString(R.string.flows_summary_reduction, Fmt.bytes(saved), pct), style = MaterialTheme.typography.titleSmall)
         }
     }
     if (snapshot.freedBytes > 0) {
         Text(
-            stringResource(R.string.flows_summary_freed, Fmt.bytes(snapshot.freedBytes)),
+            mediaString(R.string.flows_summary_freed, Fmt.bytes(snapshot.freedBytes)),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -131,23 +131,23 @@ fun BatchActions(
     ) {
         if (retryFailedCount > 0) {
             FilledTonalButton(onClick = onRetryFailed, enabled = !busy) {
-                Text(pluralStringResource(R.plurals.flows_retry_failed, retryFailedCount, retryFailedCount))
+                Text(mediaPlural(R.plurals.flows_retry_failed, retryFailedCount, retryFailedCount))
             }
         }
         if (notReplacedCount > 0) {
             FilledTonalButton(onClick = onSaveCopies, enabled = !busy) {
-                Text(pluralStringResource(R.plurals.flows_save_copies_instead, notReplacedCount, notReplacedCount))
+                Text(mediaPlural(R.plurals.flows_save_copies_instead, notReplacedCount, notReplacedCount))
             }
         }
         if (keepClosestCount > 0) {
             FilledTonalButton(onClick = onKeepClosest, enabled = !busy) {
-                Text(pluralStringResource(R.plurals.flows_keep_closest, keepClosestCount, keepClosestCount))
+                Text(mediaPlural(R.plurals.flows_keep_closest, keepClosestCount, keepClosestCount))
             }
         }
         if (canOpenSaved) {
             OutlinedButton(onClick = onOpenSaved) { Text(openSavedLabel) }
         }
-        Button(onClick = onDone) { Text(stringResource(R.string.flows_done)) }
+        Button(onClick = onDone) { Text(mediaString(R.string.flows_done)) }
     }
 }
 
@@ -159,7 +159,7 @@ fun FilterChipsRow(view: ItemsView, onSelect: (ItemFilter) -> Unit, modifier: Mo
             FilterChip(
                 selected = view.filter == filter,
                 onClick = { onSelect(filter) },
-                label = { Text("${stringResource(filter.labelRes())} (${view.counts[filter] ?: 0})") },
+                label = { Text("${mediaString(filter.labelRes())} (${view.counts[filter] ?: 0})") },
             )
         }
     }
@@ -204,7 +204,7 @@ fun BatchItemRow(item: JobItem, onClick: () -> Unit, modifier: Modifier = Modifi
 private fun JobItem.secondaryText(): String? = when (status) {
     ItemStatus.PENDING, ItemStatus.PROCESSING, ItemStatus.CANCELED -> originalBytes?.let { Fmt.bytes(it) }
     ItemStatus.SKIPPED -> if (reason == ItemReason.ALREADY_OPTIMIZED) {
-        stringResource(R.string.flows_row_already_optimized)
+        mediaString(R.string.flows_row_already_optimized)
     } else {
         reasonText()
     }

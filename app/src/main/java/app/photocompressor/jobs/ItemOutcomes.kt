@@ -2,8 +2,9 @@ package app.photocompressor.jobs
 
 import app.photocompressor.engine.EncodedOutput
 import app.photocompressor.engine.EngineResult
-import app.photocompressor.engine.ImageInfo
-import app.photocompressor.model.ImageFormat
+import app.photocompressor.engine.MediaInfo
+import app.photocompressor.engine.VideoInfo
+import app.photocompressor.model.MediaContainer
 import app.photocompressor.model.ItemReason
 import app.photocompressor.model.ItemStatus
 import app.photocompressor.model.JobSettings
@@ -25,14 +26,14 @@ internal data class ItemUpdate(
     val originalBytes: Long? = null,
     val originalWidth: Int? = null,
     val originalHeight: Int? = null,
-    val originalFormat: ImageFormat? = null,
+    val originalFormat: MediaContainer? = null,
     val outputUri: String? = null,
     val outputDisplayName: String? = null,
     val outputLocation: String? = null,
     val outputBytes: Long? = null,
     val outputWidth: Int? = null,
     val outputHeight: Int? = null,
-    val outputFormat: ImageFormat? = null,
+    val outputFormat: MediaContainer? = null,
     val freedBytes: Long = 0,
     val originalDeletionPending: Boolean = false,
 )
@@ -56,7 +57,7 @@ internal sealed interface EnginePlan {
 
     /** Publish [output] according to [kind]; [message] is carried into the final item message. */
     data class Save(
-        val info: ImageInfo,
+        val info: MediaInfo,
         val output: EncodedOutput,
         val kind: SaveKind,
         val message: String?,
@@ -120,8 +121,9 @@ internal fun planEngineResult(result: EngineResult, settings: JobSettings): Engi
  * True when the user explicitly asked for a different format or resolution, which allows a replacement
  * that is not smaller than the original.
  */
-internal fun isExplicitAlteration(info: ImageInfo, output: EncodedOutput): Boolean =
-    output.format != info.format || output.width != info.width || output.height != info.height
+internal fun isExplicitAlteration(info: MediaInfo, output: EncodedOutput): Boolean =
+    // A video is only ever converted to save space, so a larger result must never replace its original.
+    info !is VideoInfo && (output.format != info.format || output.width != info.width || output.height != info.height)
 
 /** Item state when a REPLACE plan cannot be carried out because the source is not writable. */
 internal fun replaceUnsupportedUpdate(
@@ -209,7 +211,7 @@ private fun savedUpdate(
 internal fun joinMessages(parts: List<String>): String? =
     parts.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n").ifEmpty { null }
 
-private fun withInfo(update: ItemUpdate, info: ImageInfo?): ItemUpdate = if (info == null) {
+private fun withInfo(update: ItemUpdate, info: MediaInfo?): ItemUpdate = if (info == null) {
     update
 } else {
     update.copy(

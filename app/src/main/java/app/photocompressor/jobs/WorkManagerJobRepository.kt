@@ -1,5 +1,6 @@
 package app.photocompressor.jobs
 
+import app.photocompressor.model.VideoSettings
 import android.content.Context
 import android.net.Uri
 import androidx.work.ExistingWorkPolicy
@@ -68,6 +69,9 @@ class WorkManagerJobRepository(
             .map { store.items(jobId) }
             .distinctUntilChanged()
 
+    override fun observeItemProgress(jobId: Long): Flow<ItemProgress?> =
+        graph.itemProgress.active.map { it[jobId] }.distinctUntilChanged()
+
     override suspend fun getItem(itemId: Long): JobItem? = store.item(itemId)
 
     override fun observeRecentJobs(limit: Int): Flow<List<JobSnapshot>> =
@@ -93,12 +97,14 @@ class WorkManagerJobRepository(
         itemIds: List<Long>?,
         saveOverride: SaveSettings?,
         compressionOverride: CompressionSettings?,
+        videoOverride: VideoSettings?,
     ) {
         val header = store.header(jobId) ?: return
-        val newSettings = if (saveOverride != null || compressionOverride != null) {
+        val newSettings = if (saveOverride != null || compressionOverride != null || videoOverride != null) {
             header.settings.copy(
                 compression = compressionOverride ?: header.settings.compression,
                 save = saveOverride ?: header.settings.save,
+                video = videoOverride ?: header.settings.video,
             )
         } else {
             null
@@ -115,7 +121,10 @@ class WorkManagerJobRepository(
     }
 
     override suspend fun confirmOriginalDeletions(jobId: Long): Int {
-        val pending = store.pendingDeletions(jobId)
+        // The new file may have been deleted meanwhile, which would make the original the only version left.
+        val pending = store.pendingDeletions(jobId).filter { p ->
+            p.outputUri != null && graph.sourceResolver.canRead(Uri.parse(p.outputUri))
+        }
         if (pending.isEmpty()) return 0
         val deleted = graph.replacer.deleteOriginals(pending.map { Uri.parse(it.sourceUri) })
             .mapTo(HashSet()) { it.toString() }
@@ -146,6 +155,8 @@ class WorkManagerJobRepository(
     }
 
     override suspend fun reconcile() {
+        graph.replacer.recoverInterrupted()
+        deleteStrayWorkFiles()
         for ((jobId, status) in store.activeJobs()) {
             val infos = try {
                 workManager.getWorkInfosForUniqueWorkFlow(uniqueWorkName(jobId)).first()
@@ -156,9 +167,20 @@ class WorkManagerJobRepository(
             }
             val live = infos.any { it.state in LIVE_STATES }
             if (reconciledStatus(status, live) != null) {
-                store.interrupt(jobId) { n, scanning -> JobMessages.interrupted(context, n, scanning) }
+                val video = store.header(jobId)?.settings?.isVideo == true
+                store.interrupt(jobId) { n, scanning -> JobMessages.interrupted(context, n, scanning, video) }
             }
         }
+    }
+
+    /** Removes scratch files of jobs that ended with the process. Running jobs clean up after themselves. */
+    private suspend fun deleteStrayWorkFiles() = withContext(Dispatchers.IO) {
+        ItemProcessor.legacyWorkRoot(context).deleteRecursively()
+        // Listed before asking which jobs are active: a job is active before its folder exists.
+        val dirs = ItemProcessor.workRoot(context).listFiles().orEmpty()
+        if (dirs.isEmpty()) return@withContext
+        val active = store.activeJobs().mapTo(HashSet()) { it.first.toString() }
+        dirs.filter { it.name !in active }.forEach { it.deleteRecursively() }
     }
 
     private fun enqueue(jobId: Long, policy: ExistingWorkPolicy) {

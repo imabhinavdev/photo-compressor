@@ -1,5 +1,9 @@
 package app.photocompressor.ui.job
 
+import kotlin.math.roundToInt
+import app.photocompressor.jobs.ItemProgress
+import app.photocompressor.mediaString
+import app.photocompressor.mediaPlural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +21,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -36,15 +38,15 @@ import app.photocompressor.ui.components.Fmt
  * Live progress for an active job. Reads only the aggregate [snapshot] so ticks never touch the item list.
  */
 @Composable
-fun ProgressHeader(snapshot: JobSnapshot, onCancel: () -> Unit, cancelEnabled: Boolean, modifier: Modifier = Modifier) {
+fun ProgressHeader(snapshot: JobSnapshot, itemProgress: ItemProgress?, onCancel: () -> Unit, cancelEnabled: Boolean, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val scanning = snapshot.status == JobStatus.SCANNING
             val title = when {
-                scanning -> pluralStringResource(R.plurals.flows_progress_scanning, snapshot.total, snapshot.total)
-                snapshot.status == JobStatus.QUEUED -> stringResource(R.string.flows_progress_queued)
-                snapshot.kind == JobKind.SINGLE -> stringResource(R.string.flows_progress_single)
-                else -> stringResource(R.string.flows_progress_count, snapshot.processed, snapshot.total)
+                scanning -> mediaPlural(R.plurals.flows_progress_scanning, snapshot.total, snapshot.total)
+                snapshot.status == JobStatus.QUEUED -> mediaString(R.string.flows_progress_queued)
+                snapshot.kind == JobKind.SINGLE -> mediaString(R.string.flows_progress_single)
+                else -> mediaString(R.string.flows_progress_count, snapshot.processed, snapshot.total)
             }
             Text(
                 title,
@@ -54,20 +56,24 @@ fun ProgressHeader(snapshot: JobSnapshot, onCancel: () -> Unit, cancelEnabled: B
                     liveRegion = LiveRegionMode.Polite
                 },
             )
-            if (scanning || snapshot.total == 0 || snapshot.kind == JobKind.SINGLE) {
+            val single = snapshot.kind == JobKind.SINGLE
+            if (scanning || snapshot.total == 0 || (single && itemProgress == null)) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             } else {
-                val progress = snapshot.processed.toFloat() / snapshot.total
+                val progress = (snapshot.processed + (itemProgress?.fraction ?: 0f)) / snapshot.total
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             }
             snapshot.currentItemName?.let {
                 Text(
-                    stringResource(if (scanning) R.string.flows_progress_scanning_folder else R.string.flows_progress_current, it),
+                    mediaString(if (scanning) R.string.flows_progress_scanning_folder else R.string.flows_progress_current, it),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            itemProgress?.let {
+                Text(itemProgressText(it), style = MaterialTheme.typography.bodyMedium)
             }
             if (snapshot.kind == JobKind.BATCH) {
                 ProgressCounts(snapshot)
@@ -79,15 +85,26 @@ fun ProgressHeader(snapshot: JobSnapshot, onCancel: () -> Unit, cancelEnabled: B
                 }
             }
             Text(
-                stringResource(R.string.flows_progress_background_note),
+                mediaString(R.string.flows_progress_background_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onCancel, enabled = cancelEnabled, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.flows_cancel_job))
+                Text(mediaString(R.string.flows_cancel_job))
             }
         }
     }
+}
+
+/** "42% · about 3 minutes left" for the file being compressed. */
+@Composable
+private fun itemProgressText(progress: ItemProgress): String {
+    if (progress.fraction >= 1f) return mediaString(R.string.video_saving)
+    val percent = (progress.fraction * 100).toInt()
+    val left = progress.remainingMs ?: return mediaString(R.string.video_percent, percent)
+    val minutes = (left / 60_000.0).roundToInt()
+    val time = if (minutes < 1) mediaString(R.string.video_less_than_minute) else mediaPlural(R.plurals.video_minutes, minutes, minutes)
+    return mediaString(R.string.video_percent_left, percent, time)
 }
 
 @Composable
@@ -95,17 +112,17 @@ private fun savingsSoFarText(snapshot: JobSnapshot): String {
     val saved = snapshot.potentialSavedBytes
     val res = if (snapshot.settings.save.mode == SaveMode.REPLACE) R.string.flows_progress_reduced_so_far
     else R.string.flows_progress_saved_so_far
-    return stringResource(res, Fmt.bytes(saved))
+    return mediaString(res, Fmt.bytes(saved))
 }
 
 @Composable
 private fun ProgressCounts(snapshot: JobSnapshot) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        CountLabel(stringResource(R.string.flows_count_compressed), snapshot.compressed + snapshot.replaced)
-        CountLabel(stringResource(R.string.flows_count_skipped), snapshot.skipped)
-        CountLabel(stringResource(R.string.flows_count_failed), snapshot.failed)
+        CountLabel(mediaString(R.string.flows_count_compressed), snapshot.compressed + snapshot.replaced)
+        CountLabel(mediaString(R.string.flows_count_skipped), snapshot.skipped)
+        CountLabel(mediaString(R.string.flows_count_failed), snapshot.failed)
         val attention = snapshot.targetNotMet + snapshot.notReplaced
-        if (attention > 0) CountLabel(stringResource(R.string.flows_count_attention), attention)
+        if (attention > 0) CountLabel(mediaString(R.string.flows_count_attention), attention)
     }
 }
 
@@ -121,10 +138,10 @@ private fun CountLabel(label: String, value: Int) {
 fun CancelJobDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.flows_cancel_title)) },
-        text = { Text(stringResource(R.string.flows_cancel_body)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.flows_cancel_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.flows_cancel_keep_going)) } },
+        title = { Text(mediaString(R.string.flows_cancel_title)) },
+        text = { Text(mediaString(R.string.flows_cancel_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(mediaString(R.string.flows_cancel_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(mediaString(R.string.flows_cancel_keep_going)) } },
     )
 }
 
@@ -147,26 +164,26 @@ fun ResumableCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                stringResource(if (paused) R.string.flows_paused_title else R.string.flows_interrupted_title),
+                mediaString(if (paused) R.string.flows_paused_title else R.string.flows_interrupted_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 snapshot.statusMessage?.takeIf { it.isNotBlank() }
-                    ?: stringResource(if (paused) R.string.flows_paused_body else R.string.flows_interrupted_body),
+                    ?: mediaString(if (paused) R.string.flows_paused_body else R.string.flows_interrupted_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
             val remaining = snapshot.pending + snapshot.processing
             Text(
-                pluralStringResource(R.plurals.flows_remaining, remaining, remaining, snapshot.processed),
+                mediaPlural(R.plurals.flows_remaining, remaining, remaining, snapshot.processed),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (paused) {
-                Text(stringResource(R.string.flows_paused_hint), style = MaterialTheme.typography.bodySmall)
+                Text(mediaString(R.string.flows_paused_hint), style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
-                TextButton(onClick = onStop, enabled = !busy) { Text(stringResource(R.string.flows_stop_job)) }
-                Button(onClick = onResume, enabled = !busy) { Text(stringResource(R.string.flows_resume)) }
+                TextButton(onClick = onStop, enabled = !busy) { Text(mediaString(R.string.flows_stop_job)) }
+                Button(onClick = onResume, enabled = !busy) { Text(mediaString(R.string.flows_resume)) }
             }
         }
     }
@@ -184,15 +201,15 @@ fun PendingDeletionCard(count: Int, busy: Boolean, onDelete: () -> Unit, onKeep:
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                pluralStringResource(R.plurals.flows_pending_title, count, count),
+                mediaPlural(R.plurals.flows_pending_title, count, count),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(pluralStringResource(R.plurals.flows_pending_body, count, count), style = MaterialTheme.typography.bodyMedium)
+            Text(mediaPlural(R.plurals.flows_pending_body, count, count), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
-                TextButton(onClick = onKeep, enabled = !busy) { Text(stringResource(R.string.flows_pending_keep)) }
+                TextButton(onClick = onKeep, enabled = !busy) { Text(mediaString(R.string.flows_pending_keep)) }
                 Button(onClick = onDelete, enabled = !busy) {
-                    Text(pluralStringResource(R.plurals.flows_pending_delete, count, count))
+                    Text(mediaPlural(R.plurals.flows_pending_delete, count, count))
                 }
             }
         }
@@ -203,13 +220,13 @@ fun PendingDeletionCard(count: Int, busy: Boolean, onDelete: () -> Unit, onKeep:
 fun ConfirmDeleteOriginalsDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(pluralStringResource(R.plurals.flows_delete_title, count, count)) },
-        text = { Text(pluralStringResource(R.plurals.flows_delete_body, count, count)) },
+        title = { Text(mediaPlural(R.plurals.flows_delete_title, count, count)) },
+        text = { Text(mediaPlural(R.plurals.flows_delete_body, count, count)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.flows_delete_confirm), color = MaterialTheme.colorScheme.error)
+                Text(mediaString(R.string.flows_delete_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.flows_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(mediaString(R.string.flows_cancel)) } },
     )
 }

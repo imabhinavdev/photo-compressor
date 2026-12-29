@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Video versions of texts that say "photo" elsewhere; paired with them in MediaText.kt. -->
+    <string name="video_flows_share_chooser_title">Share video</string>
+    <string name="video_flows_compress_another">Compress another video</string>
+    <string name="video_flows_error_no_share">No app is available to share this video.</string>
+    <string name="video_flows_replace_picker_title">Some videos can\'t be replaced</string>
+    <plurals name="video_flows_replace_picker_all">
+        <item quantity="one">The video was chosen from your library, so it can\'t be replaced and will be kept unchanged. Use Browse files to replace originals.</item>
+        <item quantity="other">All %1$d videos were chosen from your library, so they can\'t be replaced and will be kept unchanged. Use Browse files to replace originals.</item>
+    </plurals>
+    <plurals name="video_flows_replace_picker_some">
+        <item quantity="one">%1$d video was chosen from your library and will be kept unchanged.</item>
+        <item quantity="other">%1$d videos were chosen from your library and will be kept unchanged.</item>
+    </plurals>
+    <string name="video_flows_progress_single">Compressing your video…</string>
+    <string name="video_flows_cancel_body">Videos already compressed are kept. Videos not yet processed are left unchanged.</string>
+    <string name="video_flows_interrupted_body">Android stopped this job before it finished. Completed videos are saved. Tap Resume to continue with the rest.</string>
+    <string name="video_flows_paused_body">There isn\'t enough free space to continue. Completed videos are saved.</string>
+    <plurals name="video_flows_remaining">
+        <item quantity="one">%1$d video remaining (%2$d done)</item>
+        <item quantity="other">%1$d videos remaining (%2$d done)</item>
+    </plurals>
+    <string name="video_flows_original_unchanged">Your original video is unchanged.</string>
+    <string name="video_flows_skipped_optimized_body">This video is already about as small as these settings would make it, so it was left as it is.</string>
+    <string name="video_flows_single_canceled_body">Compression was canceled. Your video is unchanged.</string>
+    <string name="video_flows_problem_failed_title">Couldn\'t compress this video</string>
+    <string name="video_flows_open_saved">Open saved video</string>
+    <string name="video_flows_summary_canceled_body">Completed videos were kept. The rest were left unchanged.</string>
+    <plurals name="video_flows_retry_failed">
+        <item quantity="one">Retry %1$d video</item>
+        <item quantity="other">Retry %1$d videos</item>
+    </plurals>
+    <plurals name="video_flows_pending_body">
+        <item quantity="one">%1$d video was converted to a new format and saved as a new file. Its original is still on your device.</item>
+        <item quantity="other">%1$d videos were converted to a new format and saved as new files. Their originals are still on your device.</item>
+    </plurals>
+    <plurals name="video_flows_delete_body">
+        <item quantity="one">The original video will be permanently deleted. This can\'t be undone.</item>
+        <item quantity="other">%1$d original videos will be permanently deleted. This can\'t be undone.</item>
+    </plurals>
+    <string name="video_flows_reason_corrupt">Damaged or unreadable video</string>
+    <string name="video_flows_reason_replace_not_supported">Can\'t replace this video</string>
+    <string name="video_flows_suggest_reselect">Select the video again to restore access.</string>
+    <string name="video_flows_suggest_offline">Make the video available offline in its app, then try again.</string>
+    <string name="video_flows_suggest_other_photo">Try another video.</string>
+    <string name="video_shell_recent_active_single">Compressing a video</string>
+    <string name="video_shell_recent_active_batch">Compressing videos</string>
+    <string name="video_shell_recent_done_of">%1$d of %2$d videos done</string>
+    <plurals name="video_shell_recent_attention">
+        <item quantity="one">%d video needs attention</item>
+        <item quantity="other">%d videos need attention</item>
+    </plurals>
+    <string name="video_shell_save_copy_desc">Recommended. Your original videos stay untouched.</string>
+    <string name="video_shell_save_replace">Replace original video</string>
+    <string name="video_shell_save_replace_warning">Replacing permanently discards the original quality and the location stored in the video. Videos chosen with the video picker can\'t be replaced, so use Browse files. Replacing needs enough free space for a temporary backup. Videos that can\'t be replaced safely are kept unchanged and reported.</string>
+    <string name="video_shell_destination_title_replace">Where to save videos that become MP4 or can\'t be replaced</string>
+    <string name="video_shell_destination_album">Compressed Videos album</string>
+    <plurals name="video_shell_replace_dialog_title">
+        <item quantity="one">Replace the original video?</item>
+        <item quantity="other">Replace %d original videos?</item>
+    </plurals>
+    <plurals name="video_shell_replace_dialog_body">
+        <item quantity="one">%d original video will be overwritten with its compressed version.</item>
+        <item quantity="other">%d original videos will be overwritten with their compressed versions.</item>
+    </plurals>
+    <string name="video_shell_replace_dialog_converted">If a video isn\'t an MP4, the new file is saved separately and its original is only deleted after you confirm again.</string>
+    <string name="video_shell_replace_dialog_safety">An original is only changed after its compressed version has been checked. Videos that can\'t be replaced safely are kept.</string>
+    <plurals name="video_shell_replace_dialog_confirm">
+        <item quantity="one">Replace %d video</item>
+        <item quantity="other">Replace %d videos</item>
+    </plurals>
+    <string name="video_jobs_notif_title_running_batch">Compressing videos</string>
+    <string name="video_jobs_notif_title_running_single">Compressing video</string>
+    <plurals name="video_jobs_msg_interrupted">
+        <item quantity="one">Android stopped this job before it finished. %d video remains — tap Resume.</item>
+        <item quantity="other">Android stopped this job before it finished. %d videos remain — tap Resume.</item>
+    </plurals>
+    <plurals name="video_jobs_msg_unexpected_stop">
+        <item quantity="one">Something went wrong and this job stopped. %d video remains — tap Resume to try again.</item>
+        <item quantity="other">Something went wrong and this job stopped. %d videos remain — tap Resume to try again.</item>
+    </plurals>
+    <string name="video_jobs_msg_replace_picker">Videos chosen with the video picker can\'t be replaced. The original was kept — you can save a copy instead.</string>
+    <string name="video_jobs_msg_replace_unsupported">This video\'s location doesn\'t allow it to be replaced. The original was kept — you can save a copy instead.</string>
+    <string name="video_jobs_msg_access_denied">This video can\'t be opened — it may have been moved, deleted, or access expired. Select it again.</string>
+    <string name="video_jobs_msg_out_of_memory">There wasn\'t enough memory to process this video. Try a lower maximum resolution.</string>
+    <string name="video_jobs_msg_unexpected_item_error">Something went wrong while processing this video.</string>
+    <string name="video_flows_suggest_format">Try a lower maximum resolution, or another video.</string>
+    <string name="video_flows_suggest_not_smaller">Try a smaller quality setting or a lower maximum resolution.</string>
+    <string name="video_flows_suggest_resize">Try a lower maximum resolution.</string>
+    <string name="video_flows_reason_format_unavailable">This device couldn\'t encode the video</string>
+    <string name="video_shell_replace_dialog_permanent">This permanently discards the original quality and the location stored in the video. It can\'t be undone.</string>
+    <string name="video_shell_destination_album_desc">Movies/%1$s</string>
+
+    <!-- Home and setup -->
+    <string name="video_home">Compress videos</string>
+    <string name="video_home_desc">Pick one or more videos and make them smaller.</string>
+    <string name="video_title">Compress videos</string>
+    <string name="video_add">Add videos</string>
+    <string name="video_empty">Add one or more videos to start. Your originals stay unchanged unless you choose to replace them.</string>
+    <string name="video_selected">Selected</string>
+    <string name="video_no_picker">No app is available to choose videos.</string>
+    <string name="video_reading">Reading details…</string>
+    <string name="video_already_added">Those videos are already in the list.</string>
+    <string name="video_facts">%1$s · %2$s · %3$s</string>
+    <plurals name="video_start">
+        <item quantity="one">Compress %d video</item>
+        <item quantity="other">Compress %d videos</item>
+    </plurals>
+    <string name="video_slow_device">This device has no fast video encoder, so compression will be slow. Short videos work best.</string>
+
+    <!-- Options -->
+    <string name="video_quality_title">Quality</string>
+    <string name="video_quality_high">High quality</string>
+    <string name="video_quality_high_desc">Keeps the most detail, with moderate savings.</string>
+    <string name="video_quality_balanced">Balanced</string>
+    <string name="video_quality_balanced_desc">Good quality with noticeably smaller files.</string>
+    <string name="video_quality_small">Smallest</string>
+    <string name="video_quality_small_desc">Smallest files. Quality loss may be noticeable.</string>
+    <string name="video_resolution_title">Maximum resolution</string>
+    <string name="video_resolution_original">Original</string>
+    <string name="video_resolution_note">Lower resolutions make much smaller files. Videos are never enlarged.</string>
+    <string name="video_audio_remove">Remove audio</string>
+    <string name="video_audio_remove_desc">The compressed video will have no sound.</string>
+    <string name="video_output_note">Videos are saved as MP4. The date is kept; the location is removed.</string>
+
+    <!-- Progress and result -->
+    <string name="video_percent">%1$d%%</string>
+    <string name="video_percent_left">%1$d%% · %2$s left</string>
+    <string name="video_shared_with_photos">Photos are compressed first. Open Compress videos afterwards for the videos you shared.</string>
+    <string name="video_saving">Checking and saving…</string>
+    <string name="video_less_than_minute">less than a minute</string>
+    <plurals name="video_minutes">
+        <item quantity="one">about %d minute</item>
+        <item quantity="other">about %d minutes</item>
+    </plurals>
+    <string name="video_play_original">Play original</string>
+    <string name="video_play_compressed">Play compressed</string>
+    <string name="video_cannot_play">This video can\'t be opened.</string>
+</resources>

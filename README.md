@@ -1,8 +1,8 @@
 # Photo Compressor
 
-A free, private photo compressor for Android. It shrinks photos on your phone while keeping as much visual quality as possible. One photo or thousands, entirely offline.
+A free, private photo and video compressor for Android. It shrinks photos and videos on your phone while keeping as much visual quality as possible. One file or thousands, entirely offline.
 
-No account. No ads. No subscription. No upload. Photos never leave your phone; the only network request is a check on GitHub for a newer version of the app.
+No account. No ads. No subscription. No upload. Photos and videos never leave your phone; the only network request is a check on GitHub for a newer version of the app.
 
 Photo access is optional and read-only. It lets the built-in gallery select any number of photos at once. If you don't allow it, the app uses Android's photo picker, which lets you add up to 100 photos per pick.
 
@@ -29,6 +29,7 @@ Photo access is optional and read-only. It lets the built-in gallery select any 
 
 - **Single photo or unlimited batches.** Select 100, 1,000 or 5,000 photos at once in the built-in gallery: tap, long-press and drag across a range, or select a whole album. You can also point the app at a whole folder. The app imposes no count limit, daily cap or paid tier.
 - **Smart Auto (default).** Each photo is analysed on its own. The app tries lossless optimisation first. When lossy compression helps, it compares candidates with a perceptual quality check (SSIM) and keeps the smallest one that still looks right. If it can't make a photo meaningfully smaller, it skips it and never makes a file bigger.
+- **Videos.** Compress one or several videos to MP4: choose High quality, Balanced or Smallest, limit the resolution to 1080p, 720p or 480p, or remove the audio. Uses your phone's own video encoder. The date is kept; the stored location is removed.
 - **Presets:** High quality, Balanced and Maximum compression.
 - **Manual control:** quality, target file size (KB/MB), percentage reduction, resizing, output format and metadata.
 - **Formats:** JPEG, PNG (transparency preserved), static WebP and HEIC/HEIF (where the device supports it). Formats are detected from file content, not the extension.
@@ -61,16 +62,17 @@ Release builds are minified with R8. They are currently signed with the local de
 
 ## Tech stack
 
-Kotlin and Jetpack Compose (Material 3), WorkManager for background batches, DataStore for settings, and AndroidX ExifInterface and HeifWriter. Pure-JVM codec helpers (SSIM, quality search, PNG optimisation, colour quantisation) live in `engine/codec` and are unit-tested without a device.
+Kotlin and Jetpack Compose (Material 3), WorkManager for background batches, DataStore for settings, AndroidX ExifInterface and HeifWriter for photos, and AndroidX Media3 Transformer for videos. Pure-JVM codec helpers (SSIM, quality search, PNG optimisation, colour quantisation) live in `engine/codec` and are unit-tested without a device.
 
 ```
 app/src/main/java/app/photocompressor/
 ├── engine/codec/     # pure Kotlin: format sniffing, SSIM, quality search, PNG optimiser
 ├── engine/android/   # decoding, encoding, metadata, quality checks on Android
+├── engine/video/     # video planning and compression with Media3
 ├── jobs/             # WorkManager batch worker, job store, notifications
 ├── storage/          # MediaStore / folder output, replace-original safety
 ├── settings/         # DataStore-backed preferences
-└── ui/               # Compose screens: home, single, batch, job progress, settings
+└── ui/               # Compose screens: home, single, batch, video, job progress, settings
 ```
 
 See [`PROJECT.md`](PROJECT.md) for the product requirements and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for implementation decisions.

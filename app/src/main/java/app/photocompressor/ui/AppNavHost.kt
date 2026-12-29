@@ -1,5 +1,6 @@
 package app.photocompressor.ui
 
+import app.photocompressor.ui.video.VideoSetupScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -25,6 +26,7 @@ object Routes {
     const val HOME = "home"
     const val SINGLE = "single"
     const val BATCH = "batch"
+    const val VIDEO = "video"
     const val SETTINGS = "settings"
     const val JOB_ARG = "jobId"
     const val JOB = "job/{$JOB_ARG}"
@@ -58,6 +60,7 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             HomeScreen(
                 onCompressPhoto = dropUnlessResumed { navController.navigate(Routes.SINGLE) { launchSingleTop = true } },
                 onCompressMultiple = dropUnlessResumed { navController.navigate(Routes.BATCH) { launchSingleTop = true } },
+                onCompressVideos = dropUnlessResumed { navController.navigate(Routes.VIDEO) { launchSingleTop = true } },
                 onOpenSettings = dropUnlessResumed { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
                 onOpenJob = { jobId -> navController.navigateToJob(jobId) },
             )
@@ -84,6 +87,17 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 },
             )
         }
+        composable(Routes.VIDEO) {
+            VideoSetupScreen(
+                onBack = dropUnlessResumed { navController.popBackStackOrHome() },
+                onJobStarted = { jobId ->
+                    navController.navigate(Routes.job(jobId)) {
+                        popUpTo(Routes.VIDEO) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable(Routes.SETTINGS) {
             SettingsScreen(onBack = dropUnlessResumed { navController.popBackStackOrHome() })
         }
@@ -95,8 +109,13 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             JobScreen(
                 jobId = jobId,
                 onBack = dropUnlessResumed { navController.popBackStackOrHome() },
-                onCompressAnother = { kind ->
-                    navController.navigate(if (kind == JobKind.SINGLE) Routes.SINGLE else Routes.BATCH) {
+                onCompressAnother = { kind, video ->
+                    val route = when {
+                        video -> Routes.VIDEO
+                        kind == JobKind.SINGLE -> Routes.SINGLE
+                        else -> Routes.BATCH
+                    }
+                    navController.navigate(route) {
                         popUpTo(Routes.JOB) { inclusive = true }
                         launchSingleTop = true
                     }
@@ -125,6 +144,14 @@ fun NavController.navigateToJob(jobId: Long) {
 fun NavController.navigateToSharedPhotos(count: Int) {
     val onBatch = currentDestination?.route == Routes.BATCH
     navigate(if (count == 1 && !onBatch) Routes.SINGLE else Routes.BATCH) {
+        popUpTo(Routes.HOME)
+        launchSingleTop = true
+    }
+}
+
+/** Opens the video setup screen for videos shared from another app. */
+fun NavController.navigateToSharedVideos() {
+    navigate(Routes.VIDEO) {
         popUpTo(Routes.HOME)
         launchSingleTop = true
     }

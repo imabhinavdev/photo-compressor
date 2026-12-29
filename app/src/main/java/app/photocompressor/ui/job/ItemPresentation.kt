@@ -1,5 +1,6 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaString
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.photocompressor.R
 import app.photocompressor.model.ItemReason
@@ -94,7 +94,7 @@ fun ItemReason.suggestionRes(): Int? = when (this) {
 
 /** The item's own message when present, otherwise a generic explanation of its reason. */
 @Composable
-fun JobItem.reasonText(): String = message?.takeIf { it.isNotBlank() } ?: stringResource(reason.fallbackRes())
+fun JobItem.reasonText(): String = message?.takeIf { it.isNotBlank() } ?: mediaString(reason.fallbackRes())
 
 private data class ChipStyle(val icon: ImageVector, val container: Color, val content: Color)
 
@@ -124,7 +124,7 @@ fun StatusChip(status: ItemStatus, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(style.icon, contentDescription = null, modifier = Modifier.size(14.dp))
-            Text(stringResource(status.labelRes()), style = MaterialTheme.typography.labelMedium)
+            Text(mediaString(status.labelRes()), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

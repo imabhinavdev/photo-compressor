@@ -13,7 +13,7 @@ enum class JobKind { SINGLE, BATCH }
 /** A user selection that becomes job items. Folders are enumerated by the worker (SCANNING state). */
 @Serializable
 sealed interface SelectedSource {
-    /** A single image chosen via Photo Picker or Storage Access Framework. */
+    /** A single photo or video (see JobSettings.video) chosen via Photo Picker or Storage Access Framework. */
     @Serializable @SerialName("image")
     data class Image(
         val uri: String,
@@ -114,7 +114,7 @@ data class JobItem(
     val originalBytes: Long?,
     val originalWidth: Int?,
     val originalHeight: Int?,
-    val originalFormat: ImageFormat?,
+    val originalFormat: MediaContainer?,
     val status: ItemStatus,
     val reason: ItemReason,
     /** Human-readable message (error details, notes about conversions or metadata limitations). */
@@ -126,7 +126,7 @@ data class JobItem(
     val outputBytes: Long?,
     val outputWidth: Int?,
     val outputHeight: Int?,
-    val outputFormat: ImageFormat?,
+    val outputFormat: MediaContainer?,
     /** Bytes actually freed on the device (only for REPLACED items or originals deleted after conversion). */
     val freedBytes: Long,
     /** REPLACE mode + format changed: new file saved, original awaits explicit user-confirmed deletion. */

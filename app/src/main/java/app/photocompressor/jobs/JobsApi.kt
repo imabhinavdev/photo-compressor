@@ -1,5 +1,6 @@
 package app.photocompressor.jobs
 
+import app.photocompressor.model.VideoSettings
 import app.photocompressor.model.CompressionSettings
 import app.photocompressor.model.JobItem
 import app.photocompressor.model.JobKind
@@ -52,7 +53,11 @@ interface JobRepository {
         itemIds: List<Long>? = null,
         saveOverride: SaveSettings? = null,
         compressionOverride: CompressionSettings? = null,
+        videoOverride: VideoSettings? = null,
     )
+
+    /** Progress of the file being compressed right now, for video jobs; null when nothing is running. */
+    fun observeItemProgress(jobId: Long): Flow<ItemProgress?>
 
     /**
      * Called only after the user explicitly confirmed it in the UI: deletes the originals of items whose format

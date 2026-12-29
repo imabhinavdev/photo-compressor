@@ -1,5 +1,7 @@
 package app.photocompressor.jobs
 
+import kotlinx.coroutines.launch
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.os.PowerManager
@@ -42,7 +44,7 @@ class BatchCompressionWorker(
     private val store: JobStore get() = graph.jobStore
     private val notifications by lazy { JobNotifications(applicationContext) }
     private val processor by lazy {
-        ItemProcessor(applicationContext, graph.engine, graph.outputSaver, graph.replacer)
+        ItemProcessor(applicationContext, graph.engine, graph.outputSaver, graph.replacer, graph.videoEngine, graph.itemProgress)
     }
     private val jobId: Long get() = inputData.getLong(KEY_JOB_ID, -1L)
 
@@ -71,11 +73,15 @@ class BatchCompressionWorker(
         } catch (e: Exception) {
             // Unexpected (e.g. database) failure: never report completion; let the user resume.
             withContext(NonCancellable) {
-                val workLeft = store.interrupt(jobId) { n, scanning ->
-                    JobMessages.unexpectedStop(applicationContext, n, scanning)
-                }
                 notifications.cancelProgress(jobId)
-                reportFinalState(jobId, workLeft)
+                try {
+                    val workLeft = store.interrupt(jobId) { n, scanning ->
+                        JobMessages.unexpectedStop(applicationContext, n, scanning, header.settings.isVideo)
+                    }
+                    reportFinalState(jobId, workLeft)
+                } catch (_: Exception) {
+                    // The database can't be written (full storage): reconcile() marks the job as stopped at next start.
+                }
             }
         } finally {
             withContext(NonCancellable + Dispatchers.IO) {
@@ -99,6 +105,8 @@ class BatchCompressionWorker(
 
     private suspend fun runJob(jobId: Long, inForeground: Boolean) {
         store.resetProcessing(jobId)
+        // Before any source is read: a half-replaced original must be whole again first.
+        graph.replacer.recoverInterrupted()
         try {
             graph.outputSaver.cleanupOrphans()
         } catch (e: CancellationException) {
@@ -194,15 +202,21 @@ class BatchCompressionWorker(
                 else -> return false // paused by another lane, or otherwise stopped
             }
             val work = store.nextPendingItem(jobId) ?: return true
-            if (!graph.storageSpace.hasRoomFor(work.item.originalBytes ?: 0L)) {
+            // Videos differ too much in size for this rule: the video engine checks each one against its expected output.
+            if (!header.settings.isVideo && !graph.storageSpace.hasRoomFor(work.item.originalBytes ?: 0L)) {
                 pauseForLowStorage(jobId)
                 return false
             }
             if (!store.markProcessing(jobId, work.item.id)) continue
             store.setCurrentItemName(jobId, work.item.displayName)
             notifyProgress()
-            processor.process(jobId, work, header.settings) { update ->
-                store.applyItemUpdate(jobId, work.item.id, update)
+            coroutineScope {
+                // One video can take minutes, so its own progress keeps the notification moving.
+                val ticker = if (header.settings.isVideo) launch { graph.itemProgress.active.collect { notifyProgress() } } else null
+                processor.process(jobId, work, header.settings) { update ->
+                    store.applyItemUpdate(jobId, work.item.id, update)
+                }
+                ticker?.cancel()
             }
             notifyProgress()
         }
@@ -213,6 +227,7 @@ class BatchCompressionWorker(
      * work stays sequential so very large photos never compete for memory.
      */
     private fun laneCount(settings: JobSettings): Int {
+        if (settings.isVideo) return 1
         val c = settings.compression
         val scaledDown = c.resize != ResizeSpec.None || (c.smartResize && c.mode !is CompressionMode.Manual)
         if (!scaledDown) return 1
@@ -245,14 +260,16 @@ class BatchCompressionWorker(
     }
 
     /** Final bookkeeping after the coroutine was cancelled (user cancel or OS stop). */
+    @SuppressLint("NewApi") // WorkManager's stopReason is a plain field that works on every supported version.
     private suspend fun onStopped(jobId: Long) {
         val canceledByApp = stopReason == WorkInfo.STOP_REASON_CANCELLED_BY_APP
+        val video = store.header(jobId)?.settings?.isVideo == true
         when (stopOutcome(store.jobStatus(jobId), canceledByApp)) {
             StopOutcome.GONE -> notifications.cancelAll(jobId)
             StopOutcome.CANCELED_BY_USER -> finishCanceledOrGone(jobId)
             StopOutcome.INTERRUPTED -> {
                 val workLeft = store.interrupt(jobId) { n, scanning ->
-                    JobMessages.interrupted(applicationContext, n, scanning)
+                    JobMessages.interrupted(applicationContext, n, scanning, video)
                 }
                 notifications.cancelProgress(jobId)
                 reportFinalState(jobId, workLeft)
@@ -272,6 +289,7 @@ class BatchCompressionWorker(
         jobId = jobId,
         snapshot = store.snapshot(jobId),
         scanningFolder = scanningFolder,
+        itemFraction = graph.itemProgress.active.value[jobId]?.fraction ?: 0f,
         cancelIntent = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id),
     )
 

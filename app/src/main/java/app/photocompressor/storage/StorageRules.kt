@@ -19,6 +19,9 @@ internal object StorageRules {
     /** Human-readable album location shown to users. */
     const val ALBUM_LOCATION_LABEL: String = "Pictures/" + SaveDestination.ALBUM_NAME
 
+    const val VIDEO_ALBUM_RELATIVE_PATH: String = "Movies/" + SaveDestination.VIDEO_ALBUM_NAME + "/"
+    const val VIDEO_ALBUM_LOCATION_LABEL: String = "Movies/" + SaveDestination.VIDEO_ALBUM_NAME
+
     /** Fixed safety margin kept free on every volume we write to. */
     const val SPACE_MARGIN_BYTES: Long = 32L * 1024 * 1024
 
@@ -153,6 +156,13 @@ internal object StorageRules {
         return if (doubled == Long.MAX_VALUE) Long.MAX_VALUE else doubled + SPACE_MARGIN_BYTES
     }
 
+    /**
+     * Free bytes needed to compress a video: the work file plus its published copy, or, when [replacing], the work
+     * file plus a full backup of the original.
+     */
+    fun requiredVideoBytes(originalBytes: Long, outputBytes: Long, replacing: Boolean): Long =
+        outputBytes + (if (replacing) maxOf(originalBytes, outputBytes) else outputBytes) + SPACE_MARGIN_BYTES
+
     /** True if both volumes have at least [requiredBytes] for [originalBytes]. */
     fun hasRoom(originalBytes: Long, internalAvailable: Long, sharedAvailable: Long): Boolean {
         val needed = requiredBytes(originalBytes)
@@ -174,6 +184,22 @@ internal object StorageRules {
     // ---------------------------------------------------------------------------------------------------------
     // Dates
     // ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * Parses the UTC capture date Android reports for videos ("20240305T102030.000Z") into epoch millis. Null when
+     * absent, malformed, or before 1980 (cameras without a clock write the 1904 container epoch).
+     */
+    fun parseVideoDate(value: String?): Long? {
+        val m = Regex("""(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2}).*""").matchEntire(value?.trim().orEmpty()) ?: return null
+        val (y, mo, d, h, mi, s) = m.destructured
+        if (y.toInt() < 1980) return null
+        return try {
+            java.time.LocalDateTime.of(y.toInt(), mo.toInt(), d.toInt(), h.toInt(), mi.toInt(), s.toInt())
+                .toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+        } catch (_: java.time.DateTimeException) {
+            null
+        }
+    }
 
     /**
      * Parses an EXIF date ("yyyy:MM:dd HH:mm:ss", local time unless [offset] like "+05:30" is given) into epoch

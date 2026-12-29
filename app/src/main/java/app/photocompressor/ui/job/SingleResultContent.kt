@@ -1,5 +1,8 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.ui.video.VideoResultPreview
+import app.photocompressor.LocalIsVideo
+import app.photocompressor.mediaString
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -67,33 +69,33 @@ fun SingleResultContent(
                 ComparisonCard(item)
                 OutputActions(item, actions)
                 OutlinedButton(onClick = onCompressAnother, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.flows_compress_another))
+                    Text(mediaString(R.string.flows_compress_another))
                 }
             }
             item.status == ItemStatus.SKIPPED -> {
                 MessageCard(
                     icon = Icons.Outlined.CheckCircle,
-                    title = stringResource(
+                    title = mediaString(
                         if (item.reason == ItemReason.ALREADY_OPTIMIZED) R.string.flows_skipped_optimized_title
                         else R.string.flows_skipped_title,
                     ),
                     body = if (item.reason == ItemReason.ALREADY_OPTIMIZED) {
-                        stringResource(R.string.flows_skipped_optimized_body)
+                        mediaString(R.string.flows_skipped_optimized_body)
                     } else {
                         item.reasonText()
                     },
-                    suggestion = item.reason.suggestionRes()?.let { stringResource(it) },
-                    footer = stringResource(R.string.flows_original_unchanged),
+                    suggestion = item.reason.suggestionRes()?.let { mediaString(it) },
+                    footer = mediaString(R.string.flows_original_unchanged),
                 )
                 Button(onClick = onCompressAnother, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.flows_compress_another))
+                    Text(mediaString(R.string.flows_compress_another))
                 }
             }
             item.status == ItemStatus.CANCELED -> {
                 MessageCard(
                     icon = Icons.Outlined.Info,
-                    title = stringResource(R.string.flows_single_canceled_title),
-                    body = stringResource(R.string.flows_single_canceled_body),
+                    title = mediaString(R.string.flows_single_canceled_title),
+                    body = mediaString(R.string.flows_single_canceled_body),
                 )
                 ProblemActions(snapshot, item, busy, actions, onAdjustSettings, onCompressAnother)
             }
@@ -105,10 +107,10 @@ fun SingleResultContent(
                 }
                 MessageCard(
                     icon = if (item.status == ItemStatus.FAILED) Icons.Outlined.ErrorOutline else Icons.Outlined.WarningAmber,
-                    title = stringResource(title),
+                    title = mediaString(title),
                     body = item.reasonText(),
-                    suggestion = item.reason.suggestionRes()?.let { stringResource(it) },
-                    footer = stringResource(R.string.flows_original_unchanged),
+                    suggestion = item.reason.suggestionRes()?.let { mediaString(it) },
+                    footer = mediaString(R.string.flows_original_unchanged),
                 )
                 ProblemActions(snapshot, item, busy, actions, onAdjustSettings, onCompressAnother)
             }
@@ -136,7 +138,7 @@ private fun OutputResultCard(snapshot: JobSnapshot, item: JobItem) {
             ItemSizeDetails(item)
             item.message?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    stringResource(R.string.flows_label_notes, it),
+                    mediaString(R.string.flows_label_notes, it),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -149,12 +151,16 @@ private fun OutputResultCard(snapshot: JobSnapshot, item: JobItem) {
 fun ComparisonCard(item: JobItem) {
     val outputUri = item.outputUri?.let(Uri::parse) ?: return
     val replacedInPlace = item.status == ItemStatus.REPLACED || item.sourceUri == item.outputUri
+    if (LocalIsVideo.current) {
+        VideoResultPreview(original = if (replacedInPlace) null else Uri.parse(item.sourceUri), compressed = outputUri)
+        return
+    }
     BeforeAfterComparison(
         beforeUri = if (replacedInPlace) null else Uri.parse(item.sourceUri),
         afterUri = outputUri,
         beforeBytes = item.originalBytes,
         afterBytes = item.outputBytes,
-        beforeUnavailableNote = if (replacedInPlace) stringResource(R.string.flows_compare_replaced_note) else null,
+        beforeUnavailableNote = if (replacedInPlace) mediaString(R.string.flows_compare_replaced_note) else null,
     )
 }
 
@@ -164,11 +170,11 @@ fun OutputActions(item: JobItem, actions: ItemActions) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { actions.onOpen(item) }) {
             Icon(Icons.Outlined.OpenInNew, null, Modifier.size(ButtonDefaults.IconSize))
-            Text(stringResource(R.string.flows_open), Modifier.padding(start = 8.dp))
+            Text(mediaString(R.string.flows_open), Modifier.padding(start = 8.dp))
         }
         FilledTonalButton(onClick = { actions.onShare(item) }) {
             Icon(Icons.Outlined.Share, null, Modifier.size(ButtonDefaults.IconSize))
-            Text(stringResource(R.string.flows_share), Modifier.padding(start = 8.dp))
+            Text(mediaString(R.string.flows_share), Modifier.padding(start = 8.dp))
         }
     }
 }
@@ -187,21 +193,21 @@ private fun ProblemActions(
         when (item.status) {
             ItemStatus.TARGET_NOT_MET -> if (snapshot.settings.compression.targetUnmet == TargetUnmetPolicy.SKIP) {
                 Button(onClick = { actions.onKeepClosest(item) }, enabled = !busy) {
-                    Text(stringResource(R.string.flows_keep_closest_one))
+                    Text(mediaString(R.string.flows_keep_closest_one))
                 }
             }
             ItemStatus.NOT_REPLACED -> Button(onClick = { actions.onSaveCopy(item) }, enabled = !busy) {
-                Text(stringResource(R.string.flows_save_copy_instead))
+                Text(mediaString(R.string.flows_save_copy_instead))
             }
             ItemStatus.FAILED, ItemStatus.CANCELED -> Button(onClick = { actions.onRetry(item) }, enabled = !busy) {
-                Text(stringResource(R.string.flows_try_again))
+                Text(mediaString(R.string.flows_try_again))
             }
             else -> Unit
         }
         if (item.status.isRetryable) {
-            OutlinedButton(onClick = onAdjustSettings, enabled = !busy) { Text(stringResource(R.string.flows_adjust_settings)) }
+            OutlinedButton(onClick = onAdjustSettings, enabled = !busy) { Text(mediaString(R.string.flows_adjust_settings)) }
         }
-        TextButton(onClick = onCompressAnother) { Text(stringResource(R.string.flows_compress_another)) }
+        TextButton(onClick = onCompressAnother) { Text(mediaString(R.string.flows_compress_another)) }
     }
 }
 

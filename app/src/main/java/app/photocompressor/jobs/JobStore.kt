@@ -256,10 +256,10 @@ class JobStore(private val context: Context) {
 
     internal suspend fun pendingDeletions(jobId: Long): List<PendingDeletion> = io {
         query(
-            Items.TABLE, arrayOf(Items.ID, Items.SOURCE_URI, Items.ORIGINAL_BYTES),
+            Items.TABLE, arrayOf(Items.ID, Items.SOURCE_URI, Items.ORIGINAL_BYTES, Items.OUTPUT_URI),
             "${Items.JOB_ID} = ? AND ${Items.ORIGINAL_DELETION_PENDING} = 1", arrayOf(jobId.toString()),
             null, null, Items.POSITION,
-        ).mapRows { PendingDeletion(it.getLong(0), it.getString(1), it.longOrNull(2)) }
+        ).mapRows { PendingDeletion(it.getLong(0), it.getString(1), it.longOrNull(2), if (it.isNull(3)) null else it.getString(3)) }
     }
 
     // endregion

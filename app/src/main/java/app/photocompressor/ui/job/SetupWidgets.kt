@@ -1,5 +1,7 @@
 package app.photocompressor.ui.job
 
+import app.photocompressor.mediaString
+import app.photocompressor.mediaPlural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.photocompressor.R
 
@@ -29,13 +29,13 @@ import app.photocompressor.R
 @Composable
 fun PickerReplaceWarning(pickerCount: Int, totalCount: Int, onSwitchToCopies: () -> Unit, modifier: Modifier = Modifier) {
     WarningCard(
-        title = stringResource(R.string.flows_replace_picker_title),
+        title = mediaString(R.string.flows_replace_picker_title),
         body = if (pickerCount >= totalCount) {
-            pluralStringResource(R.plurals.flows_replace_picker_all, pickerCount, pickerCount)
+            mediaPlural(R.plurals.flows_replace_picker_all, pickerCount, pickerCount)
         } else {
-            pluralStringResource(R.plurals.flows_replace_picker_some, pickerCount, pickerCount)
+            mediaPlural(R.plurals.flows_replace_picker_some, pickerCount, pickerCount)
         },
-        actionLabel = stringResource(R.string.flows_replace_picker_switch),
+        actionLabel = mediaString(R.string.flows_replace_picker_switch),
         onAction = onSwitchToCopies,
         modifier = modifier,
     )

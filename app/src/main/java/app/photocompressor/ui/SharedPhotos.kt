@@ -13,7 +13,12 @@ import kotlinx.coroutines.flow.getAndUpdate
  * be picked up by the setup screen that MainActivity navigates to. Process-wide so the hand-off survives the
  * navigation; a setup screen takes them exactly once with [take].
  */
-object SharedPhotoInbox {
+object SharedPhotoInbox : SharedInbox()
+
+/** Same hand-off for shared videos, taken by the video setup screen. */
+object SharedVideoInbox : SharedInbox()
+
+abstract class SharedInbox {
     private val _pending = MutableStateFlow<List<Uri>>(emptyList())
     val pending: StateFlow<List<Uri>> = _pending.asStateFlow()
 
@@ -21,14 +26,28 @@ object SharedPhotoInbox {
         if (uris.isNotEmpty()) _pending.value = uris
     }
 
-    /** Returns the pending photos and clears the inbox. */
+    /** Returns the pending items and clears the inbox. */
     fun take(): List<Uri> = _pending.getAndUpdate { emptyList() }
 }
 
-/** The image URIs carried by a share intent, or an empty list if [intent] isn't an image share. */
-fun sharedImageUris(intent: Intent): List<Uri> {
+/** Files shared from another app, split by the screen that handles them. */
+class SharedMedia(val photos: List<Uri>, val videos: List<Uri>)
+
+/** The photos and videos carried by a share [intent]. [typeOf] is asked only when the intent mixes types. */
+fun sharedMedia(intent: Intent, typeOf: (Uri) -> String?): SharedMedia {
+    val uris = sharedUris(intent)
     val type = intent.type
-    if (type != null && !type.startsWith("image/")) return emptyList()
+    return when {
+        type?.startsWith("video/") == true -> SharedMedia(emptyList(), uris)
+        type == null || type.startsWith("image/") -> SharedMedia(uris, emptyList())
+        else -> {
+            val types = uris.associateWith { typeOf(it).orEmpty() }
+            SharedMedia(uris.filter { types.getValue(it).startsWith("image/") }, uris.filter { types.getValue(it).startsWith("video/") })
+        }
+    }
+}
+
+private fun sharedUris(intent: Intent): List<Uri> {
     val uris = when (intent.action) {
         Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
         Intent.ACTION_SEND_MULTIPLE ->

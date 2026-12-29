@@ -4,7 +4,10 @@ import android.net.Uri
 import app.photocompressor.model.CompressionSettings
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.ItemReason
+import app.photocompressor.model.MediaContainer
 import app.photocompressor.model.OutputFormatChoice
+import app.photocompressor.model.VideoFormat
+import app.photocompressor.model.VideoSettings
 import java.io.File
 
 /*
@@ -21,17 +24,35 @@ data class SourceImage(
     val mimeType: String?,
 )
 
+/** What saving and reporting need to know about a source, photo or video. Dimensions are visual. */
+interface MediaInfo {
+    val format: MediaContainer
+    val sizeBytes: Long
+    val width: Int
+    val height: Int
+}
+
+/** Facts about a readable source video. */
+data class VideoInfo(
+    override val format: VideoFormat,
+    override val sizeBytes: Long,
+    override val width: Int,
+    override val height: Int,
+    val durationMs: Long,
+    val hasAudio: Boolean,
+) : MediaInfo
+
 /** Facts about a decodable source image, determined from file content (not just extension/MIME). */
 data class ImageInfo(
-    val format: ImageFormat,
+    override val format: ImageFormat,
     /** Actual byte size of the source (measured when the provider did not report it). */
-    val sizeBytes: Long,
+    override val sizeBytes: Long,
     /** Stored (encoded) pixel dimensions, before EXIF orientation. */
     val storedWidth: Int,
     val storedHeight: Int,
     /** Visual dimensions after applying EXIF orientation. */
-    val width: Int,
-    val height: Int,
+    override val width: Int,
+    override val height: Int,
     /** EXIF orientation tag value (1..8), 1 when absent. */
     val exifOrientation: Int,
     val hasAlpha: Boolean,
@@ -45,7 +66,7 @@ data class ImageInfo(
     /** Name of the color space reported by the decoder, if any. */
     val colorSpaceName: String?,
     val hasExif: Boolean,
-)
+) : MediaInfo
 
 sealed interface InspectResult {
     data class Ok(val info: ImageInfo) : InspectResult
@@ -55,7 +76,7 @@ sealed interface InspectResult {
 /** Output produced by the engine: a fully written, decode-verified file in the work directory. */
 data class EncodedOutput(
     val file: File,
-    val format: ImageFormat,
+    val format: MediaContainer,
     /** Visual output dimensions. */
     val width: Int,
     val height: Int,
@@ -66,29 +87,31 @@ data class EncodedOutput(
     val lossless: Boolean,
     /** User-facing notes: conversions, metadata limitations, transparency/HDR disclosures, quality warnings. */
     val notes: List<String>,
+    /** Set when this output lacks something the original has, so it may only be saved as a copy. */
+    val keepOriginalReason: String? = null,
 )
 
 sealed interface EngineResult {
-    val info: ImageInfo?
+    val info: MediaInfo?
 
     /** A smaller (or explicitly requested) output was produced. */
-    data class Compressed(override val info: ImageInfo, val output: EncodedOutput) : EngineResult
+    data class Compressed(override val info: MediaInfo, val output: EncodedOutput) : EngineResult
 
     /** Nothing written. Typically ALREADY_OPTIMIZED (no suitable smaller result) — never a failure. */
-    data class Skipped(override val info: ImageInfo, val reason: ItemReason, val message: String) : EngineResult
+    data class Skipped(override val info: MediaInfo, val reason: ItemReason, val message: String) : EngineResult
 
     /**
      * A manual size target could not be met. [closest] is the smallest acceptable attempt (or null if none was
      * smaller than the original). [targetBytes] is the per-photo byte target that was requested.
      */
     data class TargetNotMet(
-        override val info: ImageInfo,
+        override val info: MediaInfo,
         val targetBytes: Long,
         val closest: EncodedOutput?,
         val message: String,
     ) : EngineResult
 
-    data class Failed(override val info: ImageInfo?, val reason: ItemReason, val message: String) : EngineResult
+    data class Failed(override val info: MediaInfo?, val reason: ItemReason, val message: String) : EngineResult
 }
 
 interface CompressionEngine {
@@ -106,6 +129,28 @@ interface CompressionEngine {
         source: SourceImage,
         settings: CompressionSettings,
         workDir: File,
+        onProgress: (Float) -> Unit = {},
+    ): EngineResult
+}
+
+sealed interface VideoInspectResult {
+    data class Ok(val info: VideoInfo) : VideoInspectResult
+    data class Unsupported(val reason: ItemReason, val message: String) : VideoInspectResult
+}
+
+/** Video counterpart of [CompressionEngine], with the same work directory, cancellation and error rules. */
+interface VideoEngine {
+    /** False when only a software encoder exists, which makes compression very slow. */
+    val hasFastEncoder: Boolean
+
+    suspend fun inspect(source: SourceImage): VideoInspectResult
+
+    suspend fun compress(
+        source: SourceImage,
+        settings: VideoSettings,
+        workDir: File,
+        /** True when the original will be replaced, which needs room for a backup of it. */
+        replacing: Boolean = false,
         onProgress: (Float) -> Unit = {},
     ): EngineResult
 }

@@ -1,5 +1,12 @@
 package app.photocompressor.ui.job
 
+import androidx.compose.runtime.CompositionLocalProvider
+import app.photocompressor.model.VideoFormat
+import app.photocompressor.model.ImageFormat
+import app.photocompressor.jobs.ItemProgress
+import app.photocompressor.mediaRes
+import app.photocompressor.LocalIsVideo
+import app.photocompressor.mediaString
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -39,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,7 +71,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> Unit) {
+fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (kind: JobKind, video: Boolean) -> Unit) {
     val vm: JobViewModel = viewModel(
         key = "job-$jobId",
         factory = viewModelFactory {
@@ -76,6 +82,16 @@ fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> U
         },
     )
     val load by vm.job.collectAsStateWithLifecycle()
+    val isVideo = (load as? JobLoad.Present)?.snapshot?.settings?.isVideo == true
+    CompositionLocalProvider(LocalIsVideo provides isVideo) {
+        JobScreenContent(vm, load, onBack, onCompressAnother = { onCompressAnother(it, isVideo) })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun JobScreenContent(vm: JobViewModel, load: JobLoad, onBack: () -> Unit, onCompressAnother: (JobKind) -> Unit) {
+    val itemProgress by vm.itemProgress.collectAsStateWithLifecycle()
     val itemsView by vm.items.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val selectedId by vm.selectedItemId.collectAsStateWithLifecycle()
@@ -125,10 +141,10 @@ fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> U
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(titleRes(snapshot))) },
+                title = { Text(mediaString(titleRes(snapshot))) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.flows_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = mediaString(R.string.flows_back))
                     }
                 },
             )
@@ -154,6 +170,7 @@ fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> U
                 if (snap.kind == JobKind.SINGLE) {
                     SingleJobBody(
                         snapshot = snap,
+                        itemProgress = itemProgress,
                         item = itemsView.all.firstOrNull(),
                         busy = busy,
                         actions = actions,
@@ -167,6 +184,7 @@ fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> U
                 } else {
                     BatchJobBody(
                         snapshot = snap,
+                        itemProgress = itemProgress,
                         view = itemsView,
                         busy = busy,
                         pendingCard = pendingCard,
@@ -199,7 +217,7 @@ fun JobScreen(jobId: Long, onBack: () -> Unit, onCompressAnother: (JobKind) -> U
                     RetrySettingsSheet(
                         settings = editing,
                         capabilities = vm.capabilities,
-                        sourceFormats = setOfNotNull(singleItem.originalFormat),
+                        sourceFormats = setOfNotNull(singleItem.originalFormat as? ImageFormat),
                         busy = busy,
                         onSettingsChange = vm::updateRetrySettings,
                         onRetry = { vm.retryWithEditedSettings(listOf(singleItem.id)) },
@@ -229,14 +247,15 @@ private fun MissingJob(onBack: () -> Unit, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(Icons.Outlined.Info, contentDescription = null)
-        Text(stringResource(R.string.flows_job_missing), style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onBack) { Text(stringResource(R.string.flows_back)) }
+        Text(mediaString(R.string.flows_job_missing), style = MaterialTheme.typography.bodyLarge)
+        Button(onClick = onBack) { Text(mediaString(R.string.flows_back)) }
     }
 }
 
 @Composable
 private fun SingleJobBody(
     snapshot: JobSnapshot,
+    itemProgress: ItemProgress?,
     item: JobItem?,
     busy: Boolean,
     actions: ItemActions,
@@ -252,7 +271,7 @@ private fun SingleJobBody(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         when {
-            snapshot.status.isActive -> ProgressHeader(snapshot, onCancel = onCancel, cancelEnabled = !busy)
+            snapshot.status.isActive -> ProgressHeader(snapshot, itemProgress, onCancel = onCancel, cancelEnabled = !busy)
             snapshot.status.isResumable -> ResumableCard(snapshot, busy, onResume = onResume, onStop = onCancel)
             // The job row and the item rows are separate flows, so the job can report "finished" a moment before
             // the item's final status arrives. Wait for it instead of rendering a still-PROCESSING item, which
@@ -277,6 +296,7 @@ private fun SingleJobBody(
 @Composable
 private fun BatchJobBody(
     snapshot: JobSnapshot,
+    itemProgress: ItemProgress?,
     view: ItemsView,
     busy: Boolean,
     pendingCard: @Composable () -> Unit,
@@ -294,7 +314,7 @@ private fun BatchJobBody(
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp)) {
         item(key = "status", contentType = "status") {
             when {
-                snapshot.status.isActive -> ProgressHeader(snapshot, onCancel = onCancel, cancelEnabled = !busy)
+                snapshot.status.isActive -> ProgressHeader(snapshot, itemProgress, onCancel = onCancel, cancelEnabled = !busy)
                 snapshot.status.isResumable -> ResumableCard(snapshot, busy, onResume = onResume, onStop = onCancel)
                 else -> BatchSummaryCard(snapshot)
             }
@@ -318,7 +338,7 @@ private fun BatchJobBody(
                     notReplacedCount = view.counts[ItemFilter.NOT_REPLACED] ?: 0,
                     keepClosestCount = keepClosestCount,
                     canOpenSaved = hasOutput,
-                    openSavedLabel = stringResource(if (folderCopies) R.string.flows_open_folder else R.string.flows_open_saved),
+                    openSavedLabel = mediaString(if (folderCopies) R.string.flows_open_folder else R.string.flows_open_saved),
                     busy = busy,
                     onRetryFailed = onRetryFailed,
                     onSaveCopies = onSaveCopies,
@@ -350,7 +370,7 @@ private fun openOutput(context: Context, item: JobItem, snack: (Int) -> Unit) {
 
 private fun shareOutput(context: Context, item: JobItem, snack: (Int) -> Unit) {
     val uri = item.outputUri?.let(Uri::parse) ?: return
-    if (!IntentActions.shareImage(context, uri, item.outputFormat?.mimeType)) snack(R.string.flows_error_no_share)
+    if (!IntentActions.shareImage(context, uri, item.outputFormat?.mimeType)) snack(mediaRes(R.string.flows_error_no_share, item.outputFormat is VideoFormat))
 }
 
 /**
