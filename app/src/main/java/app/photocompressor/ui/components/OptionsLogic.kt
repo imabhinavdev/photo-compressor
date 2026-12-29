@@ -1,6 +1,8 @@
 package app.photocompressor.ui.components
 
+import app.photocompressor.engine.android.SmartThresholds
 import app.photocompressor.model.CompressionMode
+import app.photocompressor.model.CompressionSettings
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.ManualObjective
 import app.photocompressor.model.OutputFormatChoice
@@ -105,6 +107,16 @@ internal object OptionsLogic {
         canEncodeHeic: Boolean?,
     ): Boolean = canEncodeHeic == false && ImageFormat.HEIC in sourceFormats &&
         outputFormat == OutputFormatChoice.ORIGINAL
+
+    /** Long side large photos are reduced to when the size is left automatic; null in Manual mode, which never does. */
+    fun autoLongSide(mode: CompressionMode): Int? = when (mode) {
+        CompressionMode.SmartAuto -> SmartThresholds.SMART_LONG_SIDE
+        is CompressionMode.PresetMode -> SmartThresholds.longSideFor(mode.preset)
+        is CompressionMode.Manual -> null
+    }
+
+    fun isAutoResize(compression: CompressionSettings): Boolean =
+        compression.smartResize && compression.resize == ResizeSpec.None && autoLongSide(compression.mode) != null
 
     fun modeKind(mode: CompressionMode): ModeKind = when (mode) {
         CompressionMode.SmartAuto -> ModeKind.SMART

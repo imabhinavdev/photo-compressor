@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -92,73 +91,71 @@ internal fun ManualSection(
         }
     }
 
-    SectionCard(title = stringResource(R.string.shell_manual_title)) {
-        when (availability) {
-            LossyControls.UNAVAILABLE_PNG_OUTPUT ->
-                InfoNote(stringResource(R.string.shell_manual_unavailable_png_output))
-            LossyControls.UNAVAILABLE_PNG_SOURCES ->
-                InfoNote(stringResource(R.string.shell_manual_unavailable_png_sources))
-            LossyControls.PARTIAL_SOME_PNG ->
-                InfoNote(stringResource(R.string.shell_manual_partial_png))
-            LossyControls.AVAILABLE -> Unit
-        }
+    when (availability) {
+        LossyControls.UNAVAILABLE_PNG_OUTPUT ->
+            InfoNote(stringResource(R.string.shell_manual_unavailable_png_output))
+        LossyControls.UNAVAILABLE_PNG_SOURCES ->
+            InfoNote(stringResource(R.string.shell_manual_unavailable_png_sources))
+        LossyControls.PARTIAL_SOME_PNG ->
+            InfoNote(stringResource(R.string.shell_manual_partial_png))
+        LossyControls.AVAILABLE -> Unit
+    }
 
-        val kind = OptionsLogic.objectiveKind(objective)
-        RadioGroup {
-            RadioOptionRow(
-                title = stringResource(R.string.shell_objective_quality),
-                description = stringResource(R.string.shell_objective_quality_desc),
-                selected = kind == ObjectiveKind.QUALITY,
-                enabled = enabled,
-                onClick = { setObjective(ManualObjective.Quality(lastQuality)) },
-            )
-            RadioOptionRow(
-                title = stringResource(R.string.shell_objective_target),
-                description = stringResource(R.string.shell_objective_target_desc),
-                selected = kind == ObjectiveKind.TARGET_SIZE,
-                enabled = enabled,
-                onClick = { setObjective(ManualObjective.TargetSize(lastTarget)) },
-            )
-            RadioOptionRow(
-                title = stringResource(R.string.shell_objective_reduction),
-                description = stringResource(R.string.shell_objective_reduction_desc),
-                selected = kind == ObjectiveKind.REDUCTION,
-                enabled = enabled,
-                onClick = { setObjective(ManualObjective.Reduction(lastReduction)) },
-            )
-        }
+    val kind = OptionsLogic.objectiveKind(objective)
+    RadioGroup {
+        RadioOptionRow(
+            title = stringResource(R.string.shell_objective_quality),
+            description = stringResource(R.string.shell_objective_quality_desc),
+            selected = kind == ObjectiveKind.QUALITY,
+            enabled = enabled,
+            onClick = { setObjective(ManualObjective.Quality(lastQuality)) },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_objective_target),
+            description = stringResource(R.string.shell_objective_target_desc),
+            selected = kind == ObjectiveKind.TARGET_SIZE,
+            enabled = enabled,
+            onClick = { setObjective(ManualObjective.TargetSize(lastTarget)) },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_objective_reduction),
+            description = stringResource(R.string.shell_objective_reduction_desc),
+            selected = kind == ObjectiveKind.REDUCTION,
+            enabled = enabled,
+            onClick = { setObjective(ManualObjective.Reduction(lastReduction)) },
+        )
+    }
 
-        Column(
-            modifier = Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            when (objective) {
-                is ManualObjective.Quality -> QualityControl(
-                    percent = objective.percent,
-                    enabled = enabled,
-                    onPercentChange = { setObjective(ManualObjective.Quality(it)) },
-                )
-                is ManualObjective.TargetSize -> TargetSizeControl(
-                    maxBytes = objective.maxBytes,
-                    enabled = enabled,
-                    isBatch = isBatch,
-                    onBytesChange = { setObjective(ManualObjective.TargetSize(it)) },
-                )
-                is ManualObjective.Reduction -> ReductionControl(
-                    percent = objective.percent,
-                    enabled = enabled,
-                    isBatch = isBatch,
-                    onPercentChange = { setObjective(ManualObjective.Reduction(it)) },
-                )
-            }
-        }
-
-        if (enabled && kind != ObjectiveKind.QUALITY) {
-            TargetUnmetChoice(
-                policy = compression.targetUnmet,
-                onPolicyChange = { onChange(compression.copy(targetUnmet = it)) },
+    Column(
+        modifier = Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        when (objective) {
+            is ManualObjective.Quality -> QualityControl(
+                percent = objective.percent,
+                enabled = enabled,
+                onPercentChange = { setObjective(ManualObjective.Quality(it)) },
+            )
+            is ManualObjective.TargetSize -> TargetSizeControl(
+                maxBytes = objective.maxBytes,
+                enabled = enabled,
+                isBatch = isBatch,
+                onBytesChange = { setObjective(ManualObjective.TargetSize(it)) },
+            )
+            is ManualObjective.Reduction -> ReductionControl(
+                percent = objective.percent,
+                enabled = enabled,
+                isBatch = isBatch,
+                onPercentChange = { setObjective(ManualObjective.Reduction(it)) },
             )
         }
+    }
+
+    if (enabled && kind != ObjectiveKind.QUALITY) {
+        TargetUnmetChoice(
+            policy = compression.targetUnmet,
+            onPolicyChange = { onChange(compression.copy(targetUnmet = it)) },
+        )
     }
 }
 

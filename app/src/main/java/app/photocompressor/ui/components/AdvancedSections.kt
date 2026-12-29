@@ -30,68 +30,76 @@ import app.photocompressor.model.OutputFormatChoice
 import app.photocompressor.model.ResizeSpec
 import kotlin.math.roundToInt
 
-/** Resize: keep original (default) / percent / max box / exact size, plus "Never enlarge". */
+/** Resize: automatic (default, not in Manual mode) / keep original / percent / max box / exact size, plus "Never enlarge". */
 @Composable
 internal fun ResizeSection(compression: CompressionSettings, onChange: (CompressionSettings) -> Unit) {
     val resize = compression.resize
     val kind = OptionsLogic.resizeKind(resize)
     val setResize: (ResizeSpec) -> Unit = { onChange(compression.copy(resize = it)) }
+    val autoSide = OptionsLogic.autoLongSide(compression.mode)
+    val automatic = OptionsLogic.isAutoResize(compression)
 
-    SectionCard(title = stringResource(R.string.shell_resize_title)) {
-        RadioGroup {
+    RadioGroup {
+        if (autoSide != null) {
             RadioOptionRow(
-                title = stringResource(R.string.shell_resize_none),
-                description = stringResource(R.string.shell_resize_none_desc),
-                selected = kind == ResizeKind.NONE,
-                onClick = { setResize(ResizeSpec.None) },
-            )
-            RadioOptionRow(
-                title = stringResource(R.string.shell_resize_percent),
-                selected = kind == ResizeKind.PERCENT,
-                onClick = {
-                    if (kind != ResizeKind.PERCENT) setResize(ResizeSpec.Percent(OptionsLogic.DEFAULT_RESIZE_PERCENT))
-                },
-            )
-            RadioOptionRow(
-                title = stringResource(R.string.shell_resize_max),
-                selected = kind == ResizeKind.MAX,
-                onClick = {
-                    if (kind != ResizeKind.MAX) {
-                        setResize(ResizeSpec.MaxDimensions(OptionsLogic.DEFAULT_MAX_SIDE, OptionsLogic.DEFAULT_MAX_SIDE))
-                    }
-                },
-            )
-            RadioOptionRow(
-                title = stringResource(R.string.shell_resize_exact),
-                selected = kind == ResizeKind.EXACT,
-                onClick = {
-                    if (kind != ResizeKind.EXACT) {
-                        setResize(ResizeSpec.Exact(OptionsLogic.DEFAULT_EXACT_WIDTH, OptionsLogic.DEFAULT_EXACT_HEIGHT))
-                    }
-                },
+                title = stringResource(R.string.shell_resize_auto),
+                description = stringResource(R.string.shell_resize_auto_desc, autoSide),
+                selected = automatic,
+                onClick = { onChange(compression.copy(resize = ResizeSpec.None, smartResize = true)) },
             )
         }
+        RadioOptionRow(
+            title = stringResource(R.string.shell_resize_none),
+            description = stringResource(R.string.shell_resize_none_desc),
+            selected = kind == ResizeKind.NONE && !automatic,
+            onClick = { onChange(compression.copy(resize = ResizeSpec.None, smartResize = false)) },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_resize_percent),
+            selected = kind == ResizeKind.PERCENT,
+            onClick = {
+                if (kind != ResizeKind.PERCENT) setResize(ResizeSpec.Percent(OptionsLogic.DEFAULT_RESIZE_PERCENT))
+            },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_resize_max),
+            selected = kind == ResizeKind.MAX,
+            onClick = {
+                if (kind != ResizeKind.MAX) {
+                    setResize(ResizeSpec.MaxDimensions(OptionsLogic.DEFAULT_MAX_SIDE, OptionsLogic.DEFAULT_MAX_SIDE))
+                }
+            },
+        )
+        RadioOptionRow(
+            title = stringResource(R.string.shell_resize_exact),
+            selected = kind == ResizeKind.EXACT,
+            onClick = {
+                if (kind != ResizeKind.EXACT) {
+                    setResize(ResizeSpec.Exact(OptionsLogic.DEFAULT_EXACT_WIDTH, OptionsLogic.DEFAULT_EXACT_HEIGHT))
+                }
+            },
+        )
+    }
 
-        when (resize) {
-            ResizeSpec.None -> Unit
-            is ResizeSpec.Percent -> PercentResize(resize, setResize)
-            is ResizeSpec.MaxDimensions -> MaxResize(resize, setResize)
-            is ResizeSpec.Exact -> ExactResize(resize, setResize)
-        }
+    when (resize) {
+        ResizeSpec.None -> Unit
+        is ResizeSpec.Percent -> PercentResize(resize, setResize)
+        is ResizeSpec.MaxDimensions -> MaxResize(resize, setResize)
+        is ResizeSpec.Exact -> ExactResize(resize, setResize)
+    }
 
-        if (resize != ResizeSpec.None) {
-            SwitchRow(
-                title = stringResource(R.string.shell_never_enlarge),
-                description = stringResource(R.string.shell_never_enlarge_desc),
-                checked = !compression.allowUpscale,
-                onCheckedChange = { neverEnlarge -> onChange(compression.copy(allowUpscale = !neverEnlarge)) },
-            )
-            Text(
-                stringResource(R.string.shell_resize_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    if (resize != ResizeSpec.None) {
+        SwitchRow(
+            title = stringResource(R.string.shell_never_enlarge),
+            description = stringResource(R.string.shell_never_enlarge_desc),
+            checked = !compression.allowUpscale,
+            onCheckedChange = { neverEnlarge -> onChange(compression.copy(allowUpscale = !neverEnlarge)) },
+        )
+        Text(
+            stringResource(R.string.shell_resize_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -230,27 +238,22 @@ internal fun FormatSection(
 ) {
     val choice = compression.outputFormat
     val setFormat: (OutputFormatChoice) -> Unit = { onChange(compression.copy(outputFormat = it)) }
-    SectionCard(title = stringResource(R.string.shell_format_title)) {
-        OutputFormatOptions(choice = choice, onChoiceChange = setFormat, canEncodeHeic = canEncodeHeic)
-        if (choice == OutputFormatChoice.HEIC && canEncodeHeic == false) {
-            InfoNote(stringResource(R.string.shell_format_heic_selected_unsupported), tone = NoteTone.WARNING)
-        }
-        if (OptionsLogic.mayLoseTransparency(choice, sourceFormats)) {
-            val manual = compression.mode is CompressionMode.Manual
-            InfoNote(
-                stringResource(
-                    if (manual) R.string.shell_format_transparency_manual else R.string.shell_format_transparency_auto,
-                    outputFormatLabel(choice),
-                ),
-                tone = NoteTone.WARNING,
-            )
-        }
-        if (OptionsLogic.heicSourcesBlocked(choice, sourceFormats, canEncodeHeic)) {
-            InfoNote(stringResource(R.string.shell_format_heic_sources_blocked), tone = NoteTone.WARNING)
-        }
-        if (choice == OutputFormatChoice.PNG) {
-            InfoNote(stringResource(R.string.shell_format_png_note))
-        }
+    OutputFormatOptions(choice = choice, onChoiceChange = setFormat, canEncodeHeic = canEncodeHeic)
+    if (choice == OutputFormatChoice.HEIC && canEncodeHeic == false) {
+        InfoNote(stringResource(R.string.shell_format_heic_selected_unsupported), tone = NoteTone.WARNING)
+    }
+    if (OptionsLogic.mayLoseTransparency(choice, sourceFormats)) {
+        val manual = compression.mode is CompressionMode.Manual
+        InfoNote(
+            stringResource(
+                if (manual) R.string.shell_format_transparency_manual else R.string.shell_format_transparency_auto,
+                outputFormatLabel(choice),
+            ),
+            tone = NoteTone.WARNING,
+        )
+    }
+    if (choice == OutputFormatChoice.PNG) {
+        InfoNote(stringResource(R.string.shell_format_png_note))
     }
 }
 
@@ -296,12 +299,10 @@ private fun formatDescription(choice: OutputFormatChoice): String = stringResour
 /** Metadata: keep (default) or remove personal metadata. */
 @Composable
 internal fun MetadataSection(compression: CompressionSettings, onChange: (CompressionSettings) -> Unit) {
-    SectionCard(title = stringResource(R.string.shell_metadata_title)) {
-        MetadataOptions(
-            policy = compression.metadata,
-            onPolicyChange = { onChange(compression.copy(metadata = it)) },
-        )
-    }
+    MetadataOptions(
+        policy = compression.metadata,
+        onPolicyChange = { onChange(compression.copy(metadata = it)) },
+    )
 }
 
 /** The two metadata radio rows; shared with the settings screen. */

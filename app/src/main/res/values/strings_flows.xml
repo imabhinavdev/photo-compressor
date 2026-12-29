@@ -40,12 +40,11 @@
     <string name="flows_batch_already_added">Those photos are already in the list.</string>
     <string name="flows_batch_folder_already_added">That folder is already in the list.</string>
     <string name="flows_batch_folder_access_temporary">Access to this folder couldn\'t be kept permanently. Keep the app open until the job finishes scanning.</string>
-    <string name="flows_batch_folder_row_subtitle">Folder · photos are counted when the job starts</string>
+    <string name="flows_batch_folder_row_subtitle">Photos are counted when the job starts</string>
     <string name="flows_batch_include_subfolders">Include subfolders</string>
     <string name="flows_batch_remove_item">Remove %1$s</string>
     <string name="flows_batch_resolving">Reading photo details… %1$d of %2$d</string>
-    <string name="flows_batch_selected_title">Selected</string>
-    <string name="flows_batch_empty">Add photos or a folder to start. There\'s no limit on how many.</string>
+    <string name="flows_batch_empty">Pick as many as you like, or a whole folder. Your originals stay unchanged unless you choose to replace them.</string>
     <string name="flows_batch_size_at_least">At least %1$s</string>
     <string name="flows_batch_size_total">Total %1$s</string>
     <string name="flows_batch_size_unknown">Total size unknown</string>
@@ -57,6 +56,10 @@
     <plurals name="flows_batch_photo_count">
         <item quantity="one">%1$d photo</item>
         <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="flows_batch_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
     </plurals>
     <plurals name="flows_batch_size_plus_folders">
         <item quantity="one">%1$s + %2$d folder</item>
@@ -100,7 +103,7 @@
     </plurals>
     <string name="flows_progress_saved_so_far">Potential savings so far: %1$s</string>
     <string name="flows_progress_reduced_so_far">Reduced so far: %1$s</string>
-    <string name="flows_progress_background_note">You can leave the app — compression continues in the background.</string>
+    <string name="flows_progress_background_note">You can leave the app. Compression continues in the background.</string>
     <string name="flows_count_compressed">Compressed</string>
     <string name="flows_count_skipped">Skipped</string>
     <string name="flows_count_failed">Failed</string>
@@ -133,11 +136,11 @@
     <string name="flows_label_space_freed">Space freed</string>
     <string name="flows_label_notes">• %1$s</string>
     <string name="flows_original_unchanged">Your original photo is unchanged.</string>
-    <string name="flows_result_copy_saved">Smaller copy saved — your original is unchanged</string>
+    <string name="flows_result_copy_saved">Smaller copy saved. Your original is unchanged.</string>
     <string name="flows_result_replaced">Original replaced with the compressed version</string>
-    <string name="flows_result_new_format_saved">Saved in a new format — the original still exists</string>
+    <string name="flows_result_new_format_saved">Saved in a new format. The original is still there.</string>
     <string name="flows_result_saved_new_file">Saved as a new file</string>
-    <string name="flows_result_closest_saved">Closest result saved — the size target wasn\'t met</string>
+    <string name="flows_result_closest_saved">Saved the closest result. It\'s still over your target size.</string>
     <string name="flows_result_smaller_by">%1$s smaller (%2$s)</string>
     <string name="flows_result_larger">%1$s larger than the original</string>
     <string name="flows_result_space_freed">%1$s freed (%2$s)</string>
@@ -169,7 +172,7 @@
     <string name="flows_summary_original_total">Original total</string>
     <string name="flows_summary_output_total">Compressed total</string>
     <string name="flows_summary_potential">Potential savings: %1$s (%2$s)</string>
-    <string name="flows_summary_potential_note">These are smaller copies — no space is freed until originals are deleted.</string>
+    <string name="flows_summary_potential_note">These are copies, so you only free up space once you delete the originals.</string>
     <string name="flows_summary_reduction">Reduced by %1$s (%2$s)</string>
     <string name="flows_summary_larger">Outputs are %1$s larger in total</string>
     <string name="flows_summary_freed">Space freed: %1$s</string>
@@ -278,6 +281,11 @@
     <string name="flows_suggest_offline">Make the photo available offline in its app, then try again.</string>
     <string name="flows_suggest_storage">Free up some storage, then try again.</string>
     <string name="flows_suggest_destination">Choose a different save location.</string>
-    <string name="flows_suggest_copy">Save a copy instead — your original stays unchanged.</string>
+    <string name="flows_suggest_copy">Save a copy instead. Your original stays unchanged.</string>
     <string name="flows_suggest_other_photo">Try another photo.</string>
+
+    <string name="flows_batch_empty_title">Choose photos to compress</string>
+    <string name="flows_add_more">Add more</string>
+    <string name="flows_show_all">Show all %1$d</string>
+    <string name="flows_show_fewer">Show fewer</string>
 </resources>

@@ -88,5 +88,5 @@ object Fmt {
 
     /** 4032 x 3024 -> "4032 × 3024". */
     fun dimensions(width: Int?, height: Int?): String =
-        if (width == null || height == null) "—" else "$width × $height"
+        if (width == null || height == null) "Unknown" else "$width × $height"
 }

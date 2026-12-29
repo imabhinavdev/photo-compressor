@@ -15,7 +15,7 @@ class VideoStorageRulesTest {
 
     @Test fun messagesNameVideosButNeverTouchFileNames() {
         assertEquals(
-            "Videos chosen with the video picker can't be replaced. The original was kept — you can save a copy instead.",
+            "Videos chosen with the video picker can't be replaced. The original was kept. You can save a copy instead.",
             StorageMessages.worded(StorageMessages.PICKER_READ_ONLY, video = true),
         )
         assertEquals(StorageMessages.NO_SPACE, StorageMessages.worded(StorageMessages.NO_SPACE, video = false))

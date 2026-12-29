@@ -79,5 +79,6 @@ private val VIDEO_TEXTS: Map<Int, Int> = mapOf(
     R.string.flows_suggest_resize to R.string.video_flows_suggest_resize,
     R.string.flows_reason_format_unavailable to R.string.video_flows_reason_format_unavailable,
     R.string.shell_replace_dialog_permanent to R.string.video_shell_replace_dialog_permanent,
+    R.string.shell_summary_save_replace to R.string.video_shell_summary_save_replace,
     R.string.shell_destination_album_desc to R.string.video_shell_destination_album_desc,
 )

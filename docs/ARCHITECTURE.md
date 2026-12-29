@@ -186,7 +186,7 @@ choose JPEG in Manual to compress it")` — never silently convert):
   (outputUri recorded immediately after saving).
 - Cancellation (user): mark job CANCELED, PENDING/PROCESSING items → CANCELED, delete work dirs, keep outputs.
 - OS stop (`isStopped` without user cancel, FGS timeout via `onStopped`/`stopReason`): job → INTERRUPTED with
-  message "Android stopped this job before it finished. N photos remain — tap Resume." Never COMPLETED.
+  message "Android stopped this job before it finished. N photos left. Tap Resume to continue." Never COMPLETED.
 - `reconcile()` at app start: active jobs without running work → INTERRUPTED.
 - Notifications: progress "12 of 500 · 3 skipped · 1 failed"; final "Done: 480 compressed, 15 skipped, 5 failed";
   interrupted/paused notifications. POST_NOTIFICATIONS is requested by the UI before starting a batch on 33+.
@@ -205,6 +205,10 @@ choose JPEG in Manual to compress it")` — never silently convert):
 - Routes: `home`, `single`, `batch`, `settings`, `job/{jobId}`. Notification → `job/{jobId}`.
 - State in ViewModels (survive rotation); active job state comes from the database, so nothing is lost on
   rotation or process recreation. Big lists use `LazyColumn` with stable keys.
+- Setup screens (single, batch, video) show no settings until something is picked. After that they show the selection, a
+  short summary of what will happen (`SetupCard`) and the start button. Every choice sits under "Advanced settings",
+  closed by default, one line per option with its current value. Warnings that affect the job stay outside it.
+- App text uses short plain sentences, with no long dashes.
 - Comparison: before/after drag-divider view with pinch-zoom/pan, both images decoded at display size
   (orientation-correct) off the main thread.
 - Accessibility: content descriptions, 48dp touch targets, semantic headings, no color-only status.

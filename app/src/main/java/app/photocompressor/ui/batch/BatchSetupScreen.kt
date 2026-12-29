@@ -13,8 +13,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,17 +25,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -55,8 +60,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,11 +69,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.photocompressor.PhotoCompressorApp
 import app.photocompressor.R
-import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.SaveMode
+import app.photocompressor.ui.SharedPhotoInbox
+import app.photocompressor.ui.components.AddAction
 import app.photocompressor.ui.components.CompressionOptionsPanel
+import app.photocompressor.ui.components.EmptySelection
 import app.photocompressor.ui.components.ReplaceConfirmDialog
+import app.photocompressor.ui.components.SELECTION_PREVIEW
 import app.photocompressor.ui.gallery.GalleryAccess
 import app.photocompressor.ui.gallery.GalleryPickerScreen
 import app.photocompressor.ui.gallery.galleryAccess
@@ -80,8 +86,8 @@ import app.photocompressor.ui.job.PickerReplaceWarning
 import app.photocompressor.ui.job.SnackbarMessages
 import app.photocompressor.ui.job.rememberNotificationPermissionGate
 import app.photocompressor.ui.job.tryLaunch
-import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 /**
  * CONTRACT (owned by the setup/job UI module): build a batch from repeated Photo Picker selections, "Browse
@@ -167,6 +173,7 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
         if (uri != null) vm.addFolder(uri)
     }
 
+    var showAll by rememberSaveable { mutableStateOf(false) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var showReplaceConfirm by rememberSaveable { mutableStateOf(false) }
     val startWithPermission = rememberNotificationPermissionGate(onReady = vm::start)
@@ -228,53 +235,84 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Button(
-                    onClick = {
-                        if (state.settings.save.mode == SaveMode.REPLACE) showReplaceConfirm = true else startWithPermission()
-                    },
-                    enabled = state.canStart,
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                ) {
-                    when {
-                        state.starting -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        state.totals.folderCount > 0 -> Text(stringResource(R.string.flows_batch_start))
-                        else -> Text(
-                            pluralStringResource(R.plurals.flows_batch_start_count, state.totals.photoCount, state.totals.photoCount),
-                        )
+            if (!state.totals.isEmpty) {
+                Surface(tonalElevation = 3.dp) {
+                    Button(
+                        onClick = {
+                            if (state.settings.save.mode == SaveMode.REPLACE) showReplaceConfirm = true else startWithPermission()
+                        },
+                        enabled = state.canStart,
+                        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 52.dp),
+                    ) {
+                        when {
+                            state.starting -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            state.totals.folderCount > 0 -> Text(stringResource(R.string.flows_batch_start))
+                            else -> Text(
+                                pluralStringResource(R.plurals.flows_batch_start_count, state.totals.photoCount, state.totals.photoCount),
+                            )
+                        }
                     }
                 }
             }
         },
     ) { padding ->
+        val addActions = listOf(
+            AddAction(stringResource(R.string.flows_batch_add_photos), Icons.Outlined.AddPhotoAlternate, addPhotos),
+            AddAction(stringResource(R.string.flows_batch_add_folder), Icons.Outlined.CreateNewFolder) {
+                if (!pickFolder.tryLaunch(null)) showLaunchError()
+            },
+            AddAction(stringResource(R.string.flows_browse_files), Icons.Outlined.FolderOpen) {
+                if (!browseFiles.tryLaunch(ImageFormat.INPUT_MIME_TYPES.toTypedArray())) showLaunchError()
+            },
+        )
+        if (state.totals.isEmpty) {
+            EmptySelection(
+                icon = Icons.Outlined.PhotoLibrary,
+                title = stringResource(R.string.flows_batch_empty_title),
+                body = stringResource(R.string.flows_batch_empty),
+                actions = addActions,
+                modifier = Modifier.padding(padding),
+            )
+            return@Scaffold
+        }
+        val shown = if (showAll) state.entries else state.entries.take(SELECTION_PREVIEW)
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            item(key = "actions", contentType = "actions") {
-                BatchAddActions(
-                    onAddPhotos = addPhotos,
-                    onBrowseFiles = { if (!browseFiles.tryLaunch(ImageFormat.INPUT_MIME_TYPES.toTypedArray())) showLaunchError() },
-                    onAddFolder = { if (!pickFolder.tryLaunch(null)) showLaunchError() },
-                )
-            }
             item(key = "header", contentType = "header") {
                 BatchSelectionHeader(
                     totals = state.totals,
                     resolvingDone = state.resolvingDone,
                     resolvingTotal = state.resolvingTotal,
-                    onClearAll = { confirmClear = true },
-                    modifier = Modifier.padding(top = 12.dp),
+                    addActions = addActions,
                 )
             }
-            if (state.settings.save.mode == SaveMode.REPLACE && state.totals.pickerPhotoCount > 0) {
-                item(key = "picker_warning", contentType = "warning") {
-                    PickerReplaceWarning(
-                        pickerCount = state.totals.pickerPhotoCount,
-                        totalCount = state.totals.photoCount + state.totals.folderCount,
-                        onSwitchToCopies = vm::switchToCopies,
-                        modifier = Modifier.padding(vertical = 8.dp),
+            // Above the list, so it stays in reach when a long list is open.
+            item(key = "list_actions", contentType = "list_actions") {
+                Row {
+                    if (state.entries.size > SELECTION_PREVIEW) {
+                        TextButton(onClick = { showAll = !showAll }, contentPadding = PaddingValues(end = 12.dp)) {
+                            Text(if (showAll) stringResource(R.string.flows_show_fewer) else stringResource(R.string.flows_show_all, state.entries.size))
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.flows_batch_clear_all)) }
+                }
+            }
+            items(
+                items = shown,
+                key = { it.key },
+                contentType = { if (it is BatchEntry.Folder) "folder" else "photo" },
+            ) { entry ->
+                when (entry) {
+                    is BatchEntry.Photo -> BatchPhotoRow(entry, onRemove = { vm.remove(entry.key) }, modifier = Modifier.animateItem())
+                    is BatchEntry.Folder -> BatchFolderRow(
+                        entry,
+                        onIncludeSubfoldersChange = { vm.setIncludeSubfolders(entry.key, it) },
+                        onRemove = { vm.remove(entry.key) },
+                        modifier = Modifier.animateItem(),
                     )
                 }
             }
@@ -293,26 +331,13 @@ fun BatchSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
                     }
                 }
             }
-            item(key = "list_title", contentType = "title") {
-                Text(
-                    if (state.totals.isEmpty) stringResource(R.string.flows_batch_empty) else stringResource(R.string.flows_batch_selected_title),
-                    style = if (state.totals.isEmpty) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 8.dp).semantics { if (!state.totals.isEmpty) heading() },
-                )
-                HorizontalDivider(Modifier.padding(top = 8.dp))
-            }
-            items(
-                items = state.entries,
-                key = { it.key },
-                contentType = { if (it is BatchEntry.Folder) "folder" else "photo" },
-            ) { entry ->
-                when (entry) {
-                    is BatchEntry.Photo -> BatchPhotoRow(entry, onRemove = { vm.remove(entry.key) }, modifier = Modifier.animateItem())
-                    is BatchEntry.Folder -> BatchFolderRow(
-                        entry,
-                        onIncludeSubfoldersChange = { vm.setIncludeSubfolders(entry.key, it) },
-                        onRemove = { vm.remove(entry.key) },
-                        modifier = Modifier.animateItem(),
+            if (state.settings.save.mode == SaveMode.REPLACE && state.totals.pickerPhotoCount > 0) {
+                item(key = "picker_warning", contentType = "warning") {
+                    PickerReplaceWarning(
+                        pickerCount = state.totals.pickerPhotoCount,
+                        totalCount = state.totals.photoCount + state.totals.folderCount,
+                        onSwitchToCopies = vm::switchToCopies,
+                        modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
             }

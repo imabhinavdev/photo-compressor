@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,10 +53,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.photocompressor.PhotoCompressorApp
 import app.photocompressor.R
-import app.photocompressor.ui.SharedPhotoInbox
 import app.photocompressor.model.ImageFormat
 import app.photocompressor.model.SaveMode
+import app.photocompressor.ui.SharedPhotoInbox
+import app.photocompressor.ui.components.AddAction
 import app.photocompressor.ui.components.CompressionOptionsPanel
+import app.photocompressor.ui.components.EmptySelection
 import app.photocompressor.ui.components.ReplaceConfirmDialog
 import app.photocompressor.ui.job.PickerReplaceWarning
 import app.photocompressor.ui.job.SnackbarMessages
@@ -163,7 +169,7 @@ fun SingleSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
                     Button(
                         onClick = onCompress,
                         enabled = state.canStart,
-                        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 52.dp),
                     ) {
                         if (state.starting) {
                             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -177,9 +183,14 @@ fun SingleSetupScreen(onBack: () -> Unit, onJobStarted: (Long) -> Unit) {
     ) { padding ->
         if (state.source == null && state.details == null) {
             EmptySelection(
-                onChoosePhoto = launchPicker,
-                onBrowseFiles = launchBrowse,
-                modifier = Modifier.padding(padding).fillMaxSize(),
+                icon = Icons.Outlined.Image,
+                title = stringResource(R.string.flows_single_empty_title),
+                body = stringResource(R.string.flows_single_empty_body),
+                actions = listOf(
+                    AddAction(stringResource(R.string.flows_choose_photo), Icons.Outlined.AddPhotoAlternate, launchPicker),
+                    AddAction(stringResource(R.string.flows_browse_files), Icons.Outlined.FolderOpen, launchBrowse),
+                ),
+                modifier = Modifier.padding(padding),
             )
         } else {
             Column(

@@ -257,7 +257,7 @@ internal class CompressionRun(
                 smallestSeen = { smallest = it.value },
             ) ?: return Outcome.Unmet(maxBytes, smallest?.takeIf { it.size < original })
             chosen = step.value
-            if (step.quality < 60) notes += "Quality was lowered to ${step.quality} to reach the target size — some loss may be visible."
+            if (step.quality < 60) notes += "Quality was lowered to ${step.quality} to reach the target size, so some loss may be visible."
         }
         if (chosen.size >= original && !changed) {
             return Outcome.Done(EngineResult.Skipped(info, ItemReason.ALREADY_OPTIMIZED, "This photo is already within the target size."))
@@ -271,7 +271,7 @@ internal class CompressionRun(
 
     private fun alreadyOptimized() = EngineResult.Skipped(
         info, ItemReason.ALREADY_OPTIMIZED,
-        "Already optimized — no smaller version is possible without visible quality loss.",
+        "Already optimized. It can't get smaller without visible quality loss.",
     )
 
     // ---------------------------------------------------------------- output
@@ -283,7 +283,7 @@ internal class CompressionRun(
             if (c.file != final && !c.file.renameTo(final)) {
                 c.file.copyTo(final, overwrite = true); c.file.delete()
             }
-            if (c.lossless && target != ImageFormat.JPEG) notes += "Optimized losslessly — pixels are unchanged."
+            if (c.lossless && target != ImageFormat.JPEG) notes += "Made smaller with no quality loss at all."
             if (metadataWriteFailed) notes += "Some photo metadata couldn't be copied."
             return EncodedOutput(final, target, visualW, visualH, final.length(), c.quality, c.lossless, notes.distinct())
         }

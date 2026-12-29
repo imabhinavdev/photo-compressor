@@ -25,7 +25,7 @@ internal class SourceAccess(private val context: Context) {
         val stream = try {
             context.contentResolver.openInputStream(source.uri)
         } catch (e: FileNotFoundException) {
-            throw SourceReadException(ItemReason.ACCESS_DENIED, "This photo can't be opened. It may have been moved or deleted, or access expired — select it again.")
+            throw SourceReadException(ItemReason.ACCESS_DENIED, "This photo can't be opened. It may have been moved or deleted, or access expired. Select it again.")
         } catch (e: SecurityException) {
             throw SourceReadException(ItemReason.ACCESS_DENIED, "Access to this photo was lost. Select it again to compress it.")
         } catch (e: IOException) {

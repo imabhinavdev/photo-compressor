@@ -73,16 +73,16 @@
     <string name="video_jobs_notif_title_running_batch">Compressing videos</string>
     <string name="video_jobs_notif_title_running_single">Compressing video</string>
     <plurals name="video_jobs_msg_interrupted">
-        <item quantity="one">Android stopped this job before it finished. %d video remains — tap Resume.</item>
-        <item quantity="other">Android stopped this job before it finished. %d videos remain — tap Resume.</item>
+        <item quantity="one">Android stopped this job before it finished. %d video left. Tap Resume to continue.</item>
+        <item quantity="other">Android stopped this job before it finished. %d videos left. Tap Resume to continue.</item>
     </plurals>
     <plurals name="video_jobs_msg_unexpected_stop">
-        <item quantity="one">Something went wrong and this job stopped. %d video remains — tap Resume to try again.</item>
-        <item quantity="other">Something went wrong and this job stopped. %d videos remain — tap Resume to try again.</item>
+        <item quantity="one">Something went wrong and this job stopped. %d video left. Tap Resume to try again.</item>
+        <item quantity="other">Something went wrong and this job stopped. %d videos left. Tap Resume to try again.</item>
     </plurals>
-    <string name="video_jobs_msg_replace_picker">Videos chosen with the video picker can\'t be replaced. The original was kept — you can save a copy instead.</string>
-    <string name="video_jobs_msg_replace_unsupported">This video\'s location doesn\'t allow it to be replaced. The original was kept — you can save a copy instead.</string>
-    <string name="video_jobs_msg_access_denied">This video can\'t be opened — it may have been moved, deleted, or access expired. Select it again.</string>
+    <string name="video_jobs_msg_replace_picker">Videos chosen with the video picker can\'t be replaced. The original was kept. You can save a copy instead.</string>
+    <string name="video_jobs_msg_replace_unsupported">This video\'s location doesn\'t allow it to be replaced. The original was kept. You can save a copy instead.</string>
+    <string name="video_jobs_msg_access_denied">This video can\'t be opened. It may have been moved or deleted, or access expired. Select it again.</string>
     <string name="video_jobs_msg_out_of_memory">There wasn\'t enough memory to process this video. Try a lower maximum resolution.</string>
     <string name="video_jobs_msg_unexpected_item_error">Something went wrong while processing this video.</string>
     <string name="video_flows_suggest_format">Try a lower maximum resolution, or another video.</string>
@@ -97,8 +97,7 @@
     <string name="video_home_desc">Pick one or more videos and make them smaller.</string>
     <string name="video_title">Compress videos</string>
     <string name="video_add">Add videos</string>
-    <string name="video_empty">Add one or more videos to start. Your originals stay unchanged unless you choose to replace them.</string>
-    <string name="video_selected">Selected</string>
+    <string name="video_empty">Pick one or more. Your originals stay unchanged unless you choose to replace them.</string>
     <string name="video_no_picker">No app is available to choose videos.</string>
     <string name="video_reading">Reading details…</string>
     <string name="video_already_added">Those videos are already in the list.</string>
@@ -122,7 +121,6 @@
     <string name="video_resolution_note">Lower resolutions make much smaller files. Videos are never enlarged.</string>
     <string name="video_audio_remove">Remove audio</string>
     <string name="video_audio_remove_desc">The compressed video will have no sound.</string>
-    <string name="video_output_note">Videos are saved as MP4. The date is kept; the location is removed.</string>
 
     <!-- Progress and result -->
     <string name="video_percent">%1$d%%</string>
@@ -137,4 +135,18 @@
     <string name="video_play_original">Play original</string>
     <string name="video_play_compressed">Play compressed</string>
     <string name="video_cannot_play">This video can\'t be opened.</string>
+
+    <!-- Setup summary -->
+    <string name="video_shell_summary_save_replace">Original videos will be replaced</string>
+    <string name="video_empty_title">Choose videos to compress</string>
+    <plurals name="video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <string name="video_audio_title">Sound</string>
+    <string name="video_audio_keep">Keep sound</string>
+    <string name="video_summary_original">Original resolution kept</string>
+    <string name="video_summary_limit">Reduced to %1$s at most</string>
+    <string name="video_summary_muted">Sound removed</string>
+    <string name="video_summary_output">Saved as MP4, with the location removed</string>
 </resources>
