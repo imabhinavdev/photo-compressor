@@ -9,8 +9,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import app.photocompressor.R
 import app.photocompressor.ui.components.SectionCard
+
+private const val AUTHOR = "Abhinav Singh"
+private const val AUTHOR_URL = "https://imabhinav.dev/"
 
 /** App name, version (from PackageManager) and what the app does. */
 @Composable
@@ -26,6 +35,15 @@ internal fun AboutCard() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(stringResource(R.string.shell_about_body), style = MaterialTheme.typography.bodyMedium)
+        val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+        Text(
+            buildAnnotatedString {
+                append(stringResource(R.string.shell_about_credit))
+                append(" ")
+                withLink(LinkAnnotation.Url(AUTHOR_URL, link)) { append(AUTHOR) }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

@@ -195,6 +195,7 @@
     <string name="shell_theme_light">Light</string>
     <string name="shell_theme_dark">Dark</string>
     <string name="shell_about_title">About</string>
+    <string name="shell_about_credit">Designed and developed by</string>
     <string name="shell_about_version">Version %1$s</string>
     <string name="shell_about_version_unknown">Version unknown</string>
     <string name="shell_about_body">Reduces the storage your photos and videos take while keeping as much visual quality as possible. Compress one or as many as you like, save smaller copies or replace originals with your consent. Free, with no limits.</string>
