@@ -49,6 +49,8 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Exe)
             packageName = "Photo Compressor"
             packageVersion = "1.0.0"
+            vendor = "Abhinav Singh"
+            copyright = "Designed and developed by Abhinav Singh, imabhinav.dev"
             description = "Make photos and videos smaller on your own computer"
             appResourcesRootDir.set(layout.projectDirectory.dir("resources"))
             macOS {

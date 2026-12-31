@@ -31,11 +31,11 @@ object Media {
     fun jpeg(file: File, w: Int = 3000, h: Int = 2000, quality: Int = 95): File =
         file.apply { writeBytes(picture(w, h).encode(EncodedImageFormat.JPEG, quality)) }
 
-    suspend fun video(file: File, seconds: Int = 4, size: String = "1280x720", rate: String = "12M", extra: List<String> = emptyList(), filter: String = "format=yuv420p", encoder: List<String>? = null): File {
+    suspend fun video(file: File, seconds: Int = 4, size: String = "1280x720", rate: String = "12M", extra: List<String> = emptyList(), filter: String = "format=yuv420p", grain: Int = 10, encoder: List<String>? = null): File {
         val run = runProgram(
             listOf(
                 Tools.ffmpeg, "-v", "error", "-y",
-                "-filter_complex", "testsrc2=s=$size:r=30:d=$seconds,noise=alls=10:allf=t,$filter[v];sine=d=$seconds[a]", "-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:v", rate,
+                "-filter_complex", "testsrc2=s=$size:r=30:d=$seconds,noise=alls=$grain:allf=t,$filter[v];sine=d=$seconds[a]", "-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:v", rate,
             ) + (encoder ?: checkNotNull(Encoders.h264())) + extra + file.path,
         )
         check(run.exitCode == 0) { run.errors }

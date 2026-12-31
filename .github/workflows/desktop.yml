@@ -4,6 +4,7 @@ name: Desktop app
 on:
   workflow_dispatch:
   push:
+    branches: ['**']
     paths:
       - desktop/**
       - .github/workflows/desktop.yml
@@ -79,6 +80,23 @@ jobs:
           mkdir -p build/installer
           find build/compose/binaries/main \( -name '*.exe' -path '*/exe/*' -o -name '*.dmg' \) -exec cp {} "build/installer/${{ matrix.file }}" \;
           ls -l build/installer
+      - name: Install it and compress real files
+        run: |
+          mkdir -p build/check && cd build/check
+          FF="../../resources/${{ matrix.system }}/ffmpeg"
+          if [ "$RUNNER_OS" = Windows ]; then ENC="h264_mf"; else ENC="h264_videotoolbox -allow_sw 1"; fi
+          "$FF" -v error -y -filter_complex "testsrc2=s=3000x2000:d=1:r=1,noise=alls=3[v]" -map "[v]" -frames:v 1 -q:v 2 photo.jpg
+          "$FF" -v error -y -filter_complex "testsrc2=s=1280x720:r=30:d=4,noise=alls=10:allf=t,format=yuv420p[v];sine=d=4[a]" -map "[v]" -map "[a]" -c:v $ENC -b:v 12M -c:a aac video.mp4
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -Command "exit (Start-Process -Wait -PassThru -FilePath '..\installer\${{ matrix.file }}' -ArgumentList '/quiet').ExitCode"
+            APP=$(find "$(cygpath "$LOCALAPPDATA")" "/c/Program Files" -maxdepth 4 -name 'Photo Compressor.exe' 2>/dev/null | head -1)
+          else
+            hdiutil attach -nobrowse -readonly -mountpoint "$PWD/mnt" "../installer/${{ matrix.file }}"
+            APP="$PWD/mnt/Photo Compressor.app/Contents/MacOS/Photo Compressor"
+          fi
+          echo "Installed: $APP"
+          "$APP" --check photo.jpg video.mp4
+          ls -l photo.jpg photo_compressed.jpg video.mp4 video_compressed.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

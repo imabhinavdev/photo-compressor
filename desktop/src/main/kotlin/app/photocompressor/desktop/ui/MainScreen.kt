@@ -60,8 +60,14 @@ import androidx.compose.ui.draganddrop.awtTransferable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import app.photocompressor.desktop.AppState
 import app.photocompressor.desktop.Entry
@@ -156,7 +162,21 @@ private fun EmptyScreen(dragging: Boolean, notice: String?, chooseFiles: () -> U
                 Text(notice, style = MaterialTheme.typography.bodyMedium, color = colors.error)
             }
         }
+        Credit(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp))
     }
+}
+
+@Composable
+private fun Credit(modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val link = TextLinkStyles(SpanStyle(color = colors.primary, textDecoration = TextDecoration.Underline))
+    Text(
+        buildAnnotatedString {
+            append("Designed and developed by ")
+            withLink(LinkAnnotation.Url("https://imabhinav.dev/", link)) { append("Abhinav Singh") }
+        },
+        modifier, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+    )
 }
 
 @Composable

@@ -68,7 +68,7 @@ class VideoEngineTest {
     }
 
     @Test fun smallAndBrokenVideosAreLeftAlone() = runBlocking {
-        assertIs<Result.Skipped>(engine.compress(Media.video(File(dir, "s.mp4"), rate = "600k"), VideoSettings(), Media.dir()) {})
+        assertIs<Result.Skipped>(engine.compress(Media.video(File(dir, "s.mp4"), size = "640x360", rate = "300k", grain = 0), VideoSettings(), Media.dir()) {})
         assertIs<Result.Failed>(engine.compress(File(dir, "x.mp4").apply { writeText("not a video") }, VideoSettings(), Media.dir()) {})
         Unit
     }
