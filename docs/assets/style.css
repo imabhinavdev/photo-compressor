@@ -99,6 +99,14 @@ h1 .line > span { display: block; }
 .lead { font-size: 1.12rem; line-height: 1.6; color: var(--ink-2); max-width: 32em; margin-bottom: 36px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* Download button that follows the visitor's device */
+.get { display: grid; gap: 14px; }
+.get-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0; font-size: .88rem; color: var(--muted); }
+.get-other { display: inline-flex; align-items: center; gap: 8px; }
+.get-other[hidden] { display: none; }
+.get-other select { font: 500 .88rem var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; min-height: 36px; padding: 0 8px; cursor: pointer; }
+@media (pointer: coarse) { .get-other select { min-height: 44px; font-size: 1rem; } }
+
 .hero-visual { position: relative; margin: 0; justify-self: center; }
 .device {
   width: min(300px, 70vw);
@@ -107,6 +115,14 @@ h1 .line > span { display: block; }
   box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 40px 80px -40px rgba(30, 28, 22, .45), 0 2px 6px rgba(30, 28, 22, .12);
 }
 .device img { border-radius: 30px; }
+
+/* The hero shows the app for the chosen device */
+html:not([data-view="desktop"]) .hero-desktop, [data-view="desktop"] .hero-phone { display: none; }
+html:not([data-view]) .hero-phone img[data-src] { display: none; }
+.hero-desktop { width: 100%; }
+.hero-desktop .window { box-shadow: 0 40px 80px -40px rgba(30, 28, 22, .45), 0 2px 6px rgba(30, 28, 22, .12); }
+[data-view="desktop"] .hero-grid { grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 56px); }
+[data-view="desktop"] h1 { font-size: clamp(2.7rem, 5.6vw, 4.5rem); }
 
 .readout {
   position: absolute; left: -112px; bottom: 48px; width: 264px;
@@ -128,10 +144,15 @@ h1 .line > span { display: block; }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-visual { margin-top: 24px; }
   .readout { left: auto; right: calc(100% - 60px); }
+  [data-view="desktop"] .hero-grid { grid-template-columns: 1fr; }
 }
+.hero-desktop .readout { left: auto; right: -20px; top: 21%; bottom: auto; }
+@media (max-width: 1240px) { .hero-desktop .readout { right: -8px; } }
 @media (max-width: 560px) {
   .readout { right: auto; left: 50%; bottom: -84px; translate: -50% 0; width: 264px; }
   .hero-visual { margin-bottom: 84px; }
+  .hero-desktop .readout { left: 50%; right: auto; top: auto; bottom: -110px; }
+  .hero-desktop { margin-bottom: 120px; }
 }
 
 /* Intro animation (above the fold, runs on load) */
@@ -246,6 +267,19 @@ h1 .line > span { display: block; }
 .switch[aria-pressed="true"] .switch-track::after { translate: 20px 0; }
 @media (prefers-reduced-motion: no-preference) { .switch-track::after { transition: translate .25s var(--ease); } }
 @media (max-width: 900px) { .split-device { grid-template-columns: 1fr; } .split-device .demo { order: 2; } }
+
+/* Desktop app */
+.sec-lead { font-size: 1.08rem; line-height: 1.6; color: var(--ink-2); max-width: 36em; margin: 0; }
+.window { margin: 0 auto; max-width: 900px; border: 1px solid var(--line-strong); border-radius: 14px; overflow: clip; background: #f5fbf6; box-shadow: 0 40px 80px -48px rgba(30, 28, 22, .5); }
+.window-bar { display: flex; gap: 8px; padding: 12px 14px; }
+.window-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-strong); }
+.window img { display: block; width: 100%; height: auto; }
+.desk-list { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.desk-list li { display: flex; gap: 14px; }
+.desk-list .ic { width: 22px; height: 22px; margin-top: 2px; color: var(--accent); }
+.desk-list strong { display: block; font-weight: 600; }
+.desk-list span { color: var(--muted); font-size: .95rem; }
+@media (max-width: 800px) { .desk-list { grid-template-columns: 1fr; gap: 20px; } }
 
 /* Estimator */
 .estimator {
@@ -410,7 +444,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .cta-meta { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .88rem; color: var(--muted); }
 .cta-meta li { display: inline-flex; align-items: center; gap: 6px; }
 .cta-meta .ic { color: var(--good); width: 1em; height: 1em; stroke-width: 2; }
-.install { list-style: none; margin: 0; padding: 0; align-self: center; border-top: 1px solid var(--line); }
+.install-box { align-self: center; }
+.install[hidden] { display: none; }
+.install { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .install li { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .install-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--accent); }
 .install li div { display: grid; gap: 2px; padding-top: 6px; }

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Photo Compressor for Android: smaller photos and videos</title>
-  <meta name="description" content="Make photos and videos smaller on your Android phone while keeping them looking right. Works offline, never uploads, no ads, no account. Free and open source.">
+  <title>Photo Compressor for Android, Mac and Windows</title>
+  <meta name="description" content="Make photos and videos smaller on your phone or computer while keeping them looking right. For Android, Mac and Windows. Works offline, never uploads, no ads, no account. Free and open source.">
   <meta name="theme-color" content="#f6f5f1">
-  <meta property="og:title" content="Photo Compressor for Android">
+  <meta property="og:title" content="Photo Compressor for Android, Mac and Windows">
   <meta property="og:description" content="Smaller photos and videos that still look right. Offline, free and open source.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://imabhinavdev.github.io/photo-compressor/">
@@ -20,7 +20,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <script>
+    /* Which device is this? Runs before the page is drawn, so the right picture is there from the start. */
+    (() => {
+      const ua = navigator.userAgent, p = navigator.userAgentData?.platform ?? '';
+      const mac = p === 'macOS' || /Macintosh/.test(ua);
+      /* iPads say they are Macs, but Macs have no touch screen */
+      const visitor = /iPhone|iPad|iPod/.test(ua) || (mac && navigator.maxTouchPoints > 1) ? 'apple-mobile'
+        : p === 'Windows' || /Windows NT/.test(ua) ? 'windows' : mac ? 'mac'
+        : /Linux/.test(ua) && !/Android|CrOS/.test(ua) ? 'linux' : 'android';
+      document.documentElement.dataset.visitor = visitor;
+      document.documentElement.dataset.view = visitor === 'windows' || visitor === 'mac' ? 'desktop' : 'phone';
+    })();
+  </script>
 </head>
 <body>
 
@@ -69,11 +82,12 @@
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
       <a href="#videos">Videos</a>
+      <a href="#desktop">Mac and Windows</a>
       <a href="#features">Features</a>
       <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
+    <a class="nav-cta" href="#download">
       Download <svg class="ic"><use href="#i-arrow"/></svg>
     </a>
   </div>
@@ -85,26 +99,39 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="meta intro" style="--i:0"><span class="dot" aria-hidden="true"></span> Free and open source · Android 10 and newer</p>
+        <p class="meta intro" style="--i:0"><span class="dot" aria-hidden="true"></span> Free and open source · Android, Mac and Windows</p>
         <h1>
           <span class="line"><span>Smaller photos</span></span>
           <span class="line"><span>and videos that</span></span>
           <span class="line"><span>still look <em>right.</em></span></span>
         </h1>
-        <p class="lead intro" style="--i:3">Photo Compressor makes your photos and videos smaller right on your phone and saves the results as copies. Pick what you want to shrink and tap one button. Nothing is ever uploaded.</p>
-        <div class="actions intro" style="--i:4">
-          <a class="btn" href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
-            <svg class="ic"><use href="#i-download"/></svg> Download for Android
-          </a>
-          <a class="btn btn-quiet" href="https://github.com/imabhinavdev/photo-compressor">
-            <svg class="ic"><use href="#i-github"/></svg> Source code
-          </a>
+        <p class="lead intro" style="--i:3">Photo Compressor makes your photos and videos smaller right on your own phone or computer and saves the results as copies. Pick what you want to shrink and tap one button. Nothing is ever uploaded.</p>
+        <div class="get intro" style="--i:4" data-get>
+          <div class="actions">
+            <a class="btn" data-get-btn href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
+              <svg class="ic"><use href="#i-download"/></svg> <span data-get-label>Download for Android</span>
+            </a>
+            <a class="btn btn-quiet" href="https://github.com/imabhinavdev/photo-compressor">
+              <svg class="ic"><use href="#i-github"/></svg> Source code
+            </a>
+          </div>
+          <p class="get-row"><span data-get-note>Android 10 and newer</span>
+            <label class="get-other" data-get-other hidden>Other device
+              <select data-get-select name="device">
+                <option value="android">Android</option>
+                <option value="windows">Windows</option>
+                <option value="mac">Mac (M1 or newer)</option>
+                <option value="mac-intel">Mac (Intel)</option>
+              </select>
+            </label>
+          </p>
         </div>
       </div>
 
-      <figure class="hero-visual intro" style="--i:2">
+      <figure class="hero-visual hero-phone intro" style="--i:2">
         <div class="device">
-          <img src="screenshots/home.webp" alt="The Photo Compressor home screen, with buttons for one photo, multiple photos and videos" width="720" height="1523" fetchpriority="high">
+          <noscript><img src="screenshots/home.webp" alt="The Photo Compressor home screen" width="720" height="1523"></noscript>
+          <img data-src="screenshots/home.webp" alt="The Photo Compressor home screen, with buttons for one photo, multiple photos and videos" width="720" height="1523" fetchpriority="high">
         </div>
         <figcaption class="readout">
           <span class="readout-label">Real results from the app</span>
@@ -120,13 +147,42 @@
           </div>
         </figcaption>
       </figure>
+
+      <figure class="hero-visual hero-desktop intro" style="--i:2">
+        <div class="window">
+          <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img data-src="screenshots/desktop-hero.webp" alt="The Photo Compressor desktop app with four photos and two videos ready, and one Compress button" width="1400" height="1320" fetchpriority="high">
+        </div>
+        <figcaption class="readout">
+          <span class="readout-label">Real results on a Mac</span>
+          <div class="readout-item" data-from="1.9228" data-to="0.38939">
+            <div class="readout-row"><svg class="ic"><use href="#i-image"/></svg><span class="readout-from">1.9 MB</span><svg class="ic"><use href="#i-arrow"/></svg><span class="readout-to">398.7 KB</span></div>
+            <div class="readout-track"><span></span></div>
+            <span class="readout-pct">One photo, 79.7% smaller</span>
+          </div>
+          <div class="readout-item" data-from="43.74" data-to="16.68">
+            <div class="readout-row"><svg class="ic"><use href="#i-video"/></svg><span class="readout-from">43.7 MB</span><svg class="ic"><use href="#i-arrow"/></svg><span class="readout-to">16.7 MB</span></div>
+            <div class="readout-track"><span></span></div>
+            <span class="readout-pct">Two videos, 61.9% smaller</span>
+          </div>
+        </figcaption>
+      </figure>
+      <script>
+        /* Only the picture on show is downloaded; the other one follows if someone picks another device */
+        window.showView = (view) => {
+          document.documentElement.dataset.view = view;
+          const img = document.querySelector(`.hero-${view} img[data-src]`);
+          if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+        };
+        showView(document.documentElement.dataset.view);
+      </script>
     </div>
   </section>
 
   <!-- Facts -->
   <section class="facts" aria-label="At a glance">
     <div class="wrap facts-grid">
-      <div class="fact reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><strong>Offline</strong><span>Photos and videos never leave your phone</span></div>
+      <div class="fact reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><strong>Offline</strong><span>Photos and videos never leave your device</span></div>
       <div class="fact reveal"><svg class="ic"><use href="#i-ban"/></svg><strong>No ads</strong><span>No account, no tracking</span></div>
       <div class="fact reveal"><svg class="ic"><use href="#i-images"/></svg><strong>No limits</strong><span>One file or a whole folder of photos</span></div>
       <div class="fact reveal"><svg class="ic"><use href="#i-shield"/></svg><strong>Originals kept</strong><span>Smaller copies saved alongside</span></div>
@@ -265,11 +321,31 @@
     </div>
   </section>
 
+  <!-- Desktop -->
+  <section class="section desktop" id="desktop">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <span class="sec-num">06</span>
+        <h2>Made for your Mac and Windows PC&nbsp;too.</h2>
+        <p class="sec-lead">Drop photos, videos or whole folders into the window and press one button. It uses the same quality checks as the phone app, and nothing is uploaded here either.</p>
+      </header>
+      <figure class="window reveal">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="screenshots/desktop.webp" alt="The desktop app after compressing four photos and two videos from 47.9 MB to 18.1 MB, 62% smaller" width="1720" height="1300" loading="lazy">
+      </figure>
+      <ul class="desk-list">
+        <li class="reveal"><svg class="ic"><use href="#i-images"/></svg><div><strong>Everything in one go</strong><span>Mix photos and videos, and see one total time left for the videos.</span></div></li>
+        <li class="reveal"><svg class="ic"><use href="#i-image"/></svg><div><strong>iPhone photos work</strong><span>HEIC stays HEIC on a Mac and becomes JPEG on Windows.</span></div></li>
+        <li class="reveal"><svg class="ic"><use href="#i-shield"/></svg><div><strong>Originals stay safe</strong><span>Copies are saved next to them. Replacing is optional and uses the Trash or Recycle Bin.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- Estimator -->
   <section class="section section-alt" id="estimate">
     <div class="wrap">
       <header class="sec-head reveal">
-        <span class="sec-num">06</span>
+        <span class="sec-num">07</span>
         <h2>How much space could you get back?</h2>
       </header>
 
@@ -328,7 +404,7 @@
   <section class="section" id="features">
     <div class="wrap">
       <header class="sec-head reveal">
-        <span class="sec-num">07</span>
+        <span class="sec-num">08</span>
         <h2>What's in the app</h2>
       </header>
 
@@ -407,7 +483,7 @@
   <section class="section section-alt" id="screens">
     <div class="wrap gallery-head">
       <header class="sec-head reveal">
-        <span class="sec-num">08</span>
+        <span class="sec-num">09</span>
         <h2>Inside the app</h2>
       </header>
       <div class="gallery-nav">
@@ -432,12 +508,12 @@
     <div class="wrap split">
       <div>
         <p class="privacy-kicker reveal"><svg class="ic"><use href="#i-lock"/></svg> Privacy</p>
-        <h2 class="reveal">Your photos and videos never leave your&nbsp;phone.</h2>
+        <h2 class="reveal">Your photos and videos never leave your&nbsp;device.</h2>
       </div>
       <ul class="privacy-list">
-        <li class="reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><div><strong>Everything happens on your phone</strong><p>The app only goes online to check GitHub for updates. Nothing you compress is uploaded.</p></div></li>
+        <li class="reveal"><svg class="ic"><use href="#i-wifi-off"/></svg><div><strong>Everything happens on your own device</strong><p>The Android app only goes online to check GitHub for updates, and the desktop app never does. Nothing you compress is uploaded.</p></div></li>
         <li class="reveal"><svg class="ic"><use href="#i-user-off"/></svg><div><strong>No account, no analytics</strong><p>Nothing to sign up for and nothing reporting back.</p></div></li>
-        <li class="reveal"><svg class="ic"><use href="#i-image"/></svg><div><strong>Photo access is optional</strong><p>Allow it to use the built-in gallery, or skip it and use Android's own picker (up to 100 photos per pick).</p></div></li>
+        <li class="reveal"><svg class="ic"><use href="#i-image"/></svg><div><strong>Photo access is optional</strong><p>On Android, allow it to use the built-in gallery, or skip it and use Android's own picker (up to 100 photos per pick).</p></div></li>
       </ul>
     </div>
   </section>
@@ -446,7 +522,7 @@
   <section class="section" id="faq">
     <div class="wrap split split-top">
       <header class="sec-head reveal">
-        <span class="sec-num">09</span>
+        <span class="sec-num">10</span>
         <h2 id="faq-heading">Questions</h2>
       </header>
       <div class="accordion" role="group" aria-labelledby="faq-heading">
@@ -479,8 +555,16 @@
           <p>It's distributed as an APK on GitHub for now. Download it from the releases page and Android will ask you to allow the install.</p>
         </details>
         <details>
-          <summary>Which phones are supported?</summary>
-          <p>Anything on Android 10 or newer. Saving as HEIC and the speed of video compression depend on your phone's hardware.</p>
+          <summary>Which devices are supported?</summary>
+          <p>Phones with Android 10 or newer, Macs with macOS 12 or newer, and 64-bit PCs with Windows 10 or 11. There is no iPhone or Linux version. On a phone, saving as HEIC and the speed of video compression depend on its hardware.</p>
+        </details>
+        <details>
+          <summary>Why does my computer warn me about the app?</summary>
+          <p>Mac and Windows show a warning for apps that aren't signed with a paid developer account, and this one isn't. The steps next to the download button show how to allow it. The source code is public if you want to check it first.</p>
+        </details>
+        <details>
+          <summary>Which Mac download do I need?</summary>
+          <p>Open the Apple menu and choose About This Mac. If it says Apple M1 or any newer M chip, take the first one. If it says Intel, choose Mac (Intel).</p>
         </details>
       </div>
     </div>
@@ -491,37 +575,78 @@
     <div class="wrap">
       <div class="cta-card reveal">
         <div class="cta-main">
-          <span class="sec-num">10</span>
+          <span class="sec-num">11</span>
           <h2>Install it in about a&nbsp;minute.</h2>
-          <p class="cta-sub">No store account and no sign-up. Download the APK straight from GitHub.</p>
-          <div class="actions">
-            <a class="btn" href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
-              <svg class="ic"><use href="#i-download"/></svg> Download for Android
-            </a>
-            <a class="btn btn-quiet" href="https://github.com/imabhinavdev/photo-compressor">
-              <svg class="ic"><use href="#i-github"/></svg> Source code
-            </a>
+          <p class="cta-sub">No store account and no sign-up. The file comes straight from GitHub.</p>
+          <div class="get" data-get>
+            <div class="actions">
+              <a class="btn" data-get-btn href="https://github.com/imabhinavdev/photo-compressor/releases/latest">
+                <svg class="ic"><use href="#i-download"/></svg> <span data-get-label>Download for Android</span>
+              </a>
+              <a class="btn btn-quiet" href="https://github.com/imabhinavdev/photo-compressor">
+                <svg class="ic"><use href="#i-github"/></svg> Source code
+              </a>
+            </div>
+            <p class="get-row"><span data-get-note>Android 10 and newer</span>
+              <label class="get-other" data-get-other hidden>Other device
+                <select data-get-select name="device">
+                  <option value="android">Android</option>
+                  <option value="windows">Windows</option>
+                  <option value="mac">Mac (M1 or newer)</option>
+                  <option value="mac-intel">Mac (Intel)</option>
+                </select>
+              </label>
+            </p>
           </div>
           <ul class="cta-meta">
-            <li><svg class="ic"><use href="#i-check"/></svg>Android 10 and newer</li>
             <li><svg class="ic"><use href="#i-check"/></svg>Free, Apache 2.0</li>
             <li><svg class="ic"><use href="#i-check"/></svg>Works offline</li>
           </ul>
         </div>
-        <ol class="install">
-          <li>
-            <span class="install-ic"><svg class="ic"><use href="#i-external"/></svg></span>
-            <div><strong>Open the release page</strong><span>On your phone, go to the <a href="https://github.com/imabhinavdev/photo-compressor/releases/latest">latest release</a>.</span></div>
-          </li>
+        <div class="install-box">
+        <ol class="install" data-steps="android">
           <li>
             <span class="install-ic"><svg class="ic"><use href="#i-download"/></svg></span>
-            <div><strong>Download the APK</strong><span>Tap the file whose name ends in <code>.apk</code>.</span></div>
+            <div><strong>Download the APK</strong><span>Open this page on your phone and tap the download button.</span></div>
+          </li>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-external"/></svg></span>
+            <div><strong>Open the file</strong><span>Find it in your notifications or in the Downloads folder.</span></div>
           </li>
           <li>
             <span class="install-ic"><svg class="ic"><use href="#i-shield"/></svg></span>
-            <div><strong>Allow the install</strong><span>Open the file. Android asks once to allow installs from your browser.</span></div>
+            <div><strong>Allow the install</strong><span>Android asks once to allow installs from your browser.</span></div>
           </li>
         </ol>
+        <ol class="install" data-steps="mac" hidden>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-download"/></svg></span>
+            <div><strong>Open the download</strong><span>Double-click the .dmg file and drag Photo Compressor into Applications.</span></div>
+          </li>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-external"/></svg></span>
+            <div><strong>Open the app</strong><span>The first time, your Mac says it can't check the app. Close that message.</span></div>
+          </li>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-shield"/></svg></span>
+            <div><strong>Allow it once</strong><span>Go to System Settings, then Privacy &amp; Security, and click Open Anyway. The app isn't signed with a paid Apple account, which is why your Mac asks.</span></div>
+          </li>
+        </ol>
+        <ol class="install" data-steps="windows" hidden>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-download"/></svg></span>
+            <div><strong>Open the download</strong><span>Double-click the .exe file.</span></div>
+          </li>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-shield"/></svg></span>
+            <div><strong>Allow it once</strong><span>If Windows shows a blue warning, click More info, then Run anyway. The app isn't signed with a paid certificate, which is why Windows asks.</span></div>
+          </li>
+          <li>
+            <span class="install-ic"><svg class="ic"><use href="#i-check"/></svg></span>
+            <div><strong>Start it</strong><span>Photo Compressor is in your Start menu. No administrator password needed.</span></div>
+          </li>
+        </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -538,6 +663,6 @@
   </div>
 </footer>
 
-<script src="assets/main.js?v=4"></script>
+<script src="assets/main.js?v=6"></script>
 </body>
 </html>

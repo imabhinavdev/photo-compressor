@@ -8,6 +8,55 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* Download button: matches the visitor's device, and the small menu changes it */
+  const repo = 'imabhinavdev/photo-compressor';
+  const page = `https://github.com/${repo}/releases`;
+  const DEVICES = {
+    android: { name: 'Android', note: 'Android 10 and newer', url: `${page}/latest`, steps: 'android', file: /^PhotoCompressor-v.*\.apk$/ },
+    windows: { name: 'Windows', note: 'Windows 10 and 11, 64-bit', url: page, steps: 'windows', file: /^PhotoCompressor-Windows\.exe$/ },
+    mac: { name: 'Mac', note: 'For M1 and newer. Older Mac? Choose Intel', url: page, steps: 'mac', file: /^PhotoCompressor-Mac-AppleSilicon\.dmg$/ },
+    'mac-intel': { name: 'Mac (Intel)', note: 'Intel Macs, macOS 12 and newer', url: page, steps: 'mac', file: /^PhotoCompressor-Mac-Intel\.dmg$/ },
+  };
+  let device, note, chosen = false;
+  const showDevice = () => {
+    const d = DEVICES[device];
+    document.querySelectorAll('[data-get]').forEach((el) => {
+      el.querySelector('[data-get-btn]').href = d.missing ? '#desktop' : d.url;
+      el.querySelector('[data-get-label]').textContent = d.missing ? `Coming soon for ${d.name}` : `Download for ${d.name}`;
+      el.querySelector('[data-get-note]').textContent = d.missing ? 'Being tested right now' : note ?? d.note;
+      el.querySelector('[data-get-select]').value = device;
+    });
+    document.querySelectorAll('[data-steps]').forEach((el) => { el.hidden = el.dataset.steps !== d.steps; });
+    showView(device === 'android' ? 'phone' : 'desktop');
+  };
+  const setDevice = (key, text) => { device = key; note = text; showDevice(); };
+  /* Ask GitHub for the newest file of each kind. Without an answer the button opens the release page. */
+  fetch(`https://api.github.com/repos/${repo}/releases?per_page=50`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((releases) => {
+      const files = releases.filter((r) => !r.draft && !r.prerelease).flatMap((r) => r.assets);
+      Object.values(DEVICES).forEach((d) => {
+        const file = files.find((f) => d.file.test(f.name));
+        if (file) d.url = file.browser_download_url; else d.missing = true;
+      });
+      showDevice();
+    })
+    .catch(() => { /* The release page links stay */ });
+  const visitor = document.documentElement.dataset.visitor;
+  if (visitor === 'apple-mobile') setDevice('android', 'There is no iPhone or iPad version');
+  else if (visitor === 'linux') setDevice('android', 'There is no Linux version');
+  else setDevice(visitor);
+  if (visitor === 'mac') {
+    /* Only Chrome and Edge can tell which chip a Mac has */
+    navigator.userAgentData?.getHighEntropyValues?.(['architecture']).then(({ architecture }) => {
+      if (chosen) return;
+      if (architecture === 'x86') setDevice('mac-intel');
+      else if (architecture === 'arm') setDevice('mac', 'macOS 12 and newer');
+    }).catch(() => {});
+  }
+  document.querySelectorAll('[data-get-other]').forEach((el) => { el.hidden = false; });
+  document.querySelectorAll('[data-get-select]').forEach((el) => el.addEventListener('change', () => { chosen = true; setDevice(el.value); }));
+
   /* Hero readout: count each real result down from the original size (values in MB) */
   const mbText = (mb) => (mb < 1 ? `${(mb * 1024).toFixed(1)} KB` : `${mb.toFixed(1)} MB`);
   const readouts = [...document.querySelectorAll('.readout-item')].map((el) => ({
