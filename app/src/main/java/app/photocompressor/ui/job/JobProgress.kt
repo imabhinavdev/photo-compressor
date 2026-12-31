@@ -1,6 +1,7 @@
 package app.photocompressor.ui.job
 
 import kotlin.math.roundToInt
+import app.photocompressor.LocalIsVideo
 import app.photocompressor.jobs.ItemProgress
 import app.photocompressor.mediaString
 import app.photocompressor.mediaPlural
@@ -19,6 +20,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -63,6 +69,17 @@ fun ProgressHeader(snapshot: JobSnapshot, itemProgress: ItemProgress?, onCancel:
                 val progress = (snapshot.processed + (itemProgress?.fraction ?: 0f)) / snapshot.total
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             }
+            if (LocalIsVideo.current && !single && snapshot.status == JobStatus.RUNNING) {
+                // Between two videos there is no live progress: keep showing the last estimate.
+                var lastLeft by remember(snapshot.jobId) { mutableStateOf<Long?>(null) }
+                val left = itemProgress?.jobRemainingMs ?: lastLeft
+                SideEffect { lastLeft = left }
+                Text(
+                    if (left == null) mediaString(R.string.video_total_left_unknown)
+                    else mediaString(R.string.video_total_left, timeText(left)),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
             snapshot.currentItemName?.let {
                 Text(
                     mediaString(if (scanning) R.string.flows_progress_scanning_folder else R.string.flows_progress_current, it),
@@ -73,7 +90,7 @@ fun ProgressHeader(snapshot: JobSnapshot, itemProgress: ItemProgress?, onCancel:
                 )
             }
             itemProgress?.let {
-                Text(itemProgressText(it), style = MaterialTheme.typography.bodyMedium)
+                Text(itemProgressText(it, single), style = MaterialTheme.typography.bodyMedium)
             }
             if (snapshot.kind == JobKind.BATCH) {
                 ProgressCounts(snapshot)
@@ -96,15 +113,21 @@ fun ProgressHeader(snapshot: JobSnapshot, itemProgress: ItemProgress?, onCancel:
     }
 }
 
-/** "42% · about 3 minutes left" for the file being compressed. */
+/** "42% · about 3 minutes left" for a single video. In a batch only "This video: 42%", as the time shown is the total. */
 @Composable
-private fun itemProgressText(progress: ItemProgress): String {
+private fun itemProgressText(progress: ItemProgress, single: Boolean): String {
     if (progress.fraction >= 1f) return mediaString(R.string.video_saving)
     val percent = (progress.fraction * 100).toInt()
+    if (!single) return mediaString(R.string.video_this_percent, percent)
     val left = progress.remainingMs ?: return mediaString(R.string.video_percent, percent)
-    val minutes = (left / 60_000.0).roundToInt()
-    val time = if (minutes < 1) mediaString(R.string.video_less_than_minute) else mediaPlural(R.plurals.video_minutes, minutes, minutes)
-    return mediaString(R.string.video_percent_left, percent, time)
+    return mediaString(R.string.video_percent_left, percent, timeText(left))
+}
+
+/** "about 3 minutes" or "less than a minute". */
+@Composable
+private fun timeText(ms: Long): String {
+    val minutes = (ms / 60_000.0).roundToInt()
+    return if (minutes < 1) mediaString(R.string.video_less_than_minute) else mediaPlural(R.plurals.video_minutes, minutes, minutes)
 }
 
 @Composable

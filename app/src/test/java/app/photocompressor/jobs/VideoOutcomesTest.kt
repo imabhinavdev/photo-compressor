@@ -41,4 +41,24 @@ class VideoOutcomesTest {
         assertEquals(30_000L, estimateRemainingMs(10_000, 0.25f))
         assertEquals(0L, estimateRemainingMs(10_000, 1f))
     }
+
+    @Test fun jobTimeCoversTheVideosStillWaiting() {
+        val pace = JobPace()
+        val queued = QueuedWork(count = 2, knownBytes = 300, unknownSizes = 0)
+        assertNull(pace.remainingMs(500, 0.5f, 100, queued))
+        // 25 of 100 bytes took 10 s: 30 s for the rest of this video and 120 s for the other two.
+        assertEquals(150_000L, pace.remainingMs(10_000, 0.25f, 100, queued))
+        assertEquals(30_000L, pace.remainingMs(10_000, 0.25f, 100, QueuedWork.NONE))
+    }
+
+    @Test fun jobTimeIsKnownAtOnceAfterTheFirstVideo() {
+        val pace = JobPace()
+        pace.finished(40_000, 100, QueuedWork(2, 300, 0))
+        assertEquals(120_000L, pace.remainingMs(0, 0f, 200, QueuedWork(1, 100, 0)))
+    }
+
+    @Test fun videosOfUnknownSizeCountAsAverageOnes() {
+        assertEquals(110_000L, JobPace().remainingMs(10_000, 0.25f, 100, QueuedWork(2, 100, 1)))
+        assertEquals(110_000L, JobPace().remainingMs(10_000, 0.25f, null, QueuedWork(2, 0, 2)))
+    }
 }

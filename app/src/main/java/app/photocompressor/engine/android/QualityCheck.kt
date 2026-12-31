@@ -25,7 +25,7 @@ internal data class SmartThresholds(val minTile: Double, val meanTile: Double, v
         const val PNG_QUANTIZED_MIN_SSIM = 0.90
 
         /**
-         * Long side used by Smart Auto when "Reduce resolution" is on. 1600 px fills a phone screen at native resolution
+         * Long side used by Smart Auto when resizing is left on automatic. 1600 px fills a phone screen at native resolution
          * (a full-screen photo on a 1080p phone is shown at ~1080 x 1620), the same size WhatsApp's "HD" sends.
          */
         const val SMART_LONG_SIDE = 1600

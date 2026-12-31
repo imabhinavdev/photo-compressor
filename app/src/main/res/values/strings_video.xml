@@ -125,6 +125,9 @@
     <!-- Progress and result -->
     <string name="video_percent">%1$d%%</string>
     <string name="video_percent_left">%1$d%% · %2$s left</string>
+    <string name="video_this_percent">This video: %1$d%%</string>
+    <string name="video_total_left">Total time left: %1$s</string>
+    <string name="video_total_left_unknown">Working out the total time left…</string>
     <string name="video_shared_with_photos">Photos are compressed first. Open Compress videos afterwards for the videos you shared.</string>
     <string name="video_saving">Checking and saving…</string>
     <string name="video_less_than_minute">less than a minute</string>

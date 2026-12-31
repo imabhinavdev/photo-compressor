@@ -210,10 +210,11 @@ class BatchCompressionWorker(
             if (!store.markProcessing(jobId, work.item.id)) continue
             store.setCurrentItemName(jobId, work.item.displayName)
             notifyProgress()
+            val queued = if (header.settings.isVideo) store.queuedWork(jobId) else QueuedWork.NONE
             coroutineScope {
                 // One video can take minutes, so its own progress keeps the notification moving.
                 val ticker = if (header.settings.isVideo) launch { graph.itemProgress.active.collect { notifyProgress() } } else null
-                processor.process(jobId, work, header.settings) { update ->
+                processor.process(jobId, work, header.settings, queued) { update ->
                     store.applyItemUpdate(jobId, work.item.id, update)
                 }
                 ticker?.cancel()

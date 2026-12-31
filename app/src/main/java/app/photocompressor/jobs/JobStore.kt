@@ -239,6 +239,16 @@ class JobStore(private val context: Context) {
         ).firstOrNull()
     }
 
+    /** How much is still waiting to be processed, for the time estimate. */
+    internal suspend fun queuedWork(jobId: Long): QueuedWork = io {
+        rawQuery(
+            "SELECT COUNT(*), COALESCE(SUM(MAX(COALESCE(${Items.ORIGINAL_BYTES}, 0), 0)), 0), " +
+                "COALESCE(SUM(COALESCE(${Items.ORIGINAL_BYTES}, 0) <= 0), 0) " +
+                "FROM ${Items.TABLE} WHERE ${Items.JOB_ID} = ? AND ${Items.STATUS} = ?",
+            arrayOf(jobId.toString(), ItemStatus.PENDING.name),
+        ).use { if (it.moveToFirst()) QueuedWork(it.getInt(0), it.getLong(1), it.getInt(2)) else QueuedWork.NONE }
+    }
+
     internal suspend fun activeJobs(): List<Pair<Long, JobStatus>> = io {
         val active = JobStatus.entries.filter { it.isActive }
         query(

@@ -38,6 +38,9 @@ internal class ItemProcessor(
     private val videoEngine: VideoEngine,
     private val progress: ItemProgressTracker,
 ) {
+    /** A processor lives as long as one run of a job, and so does the speed measured in it. */
+    private val pace = JobPace()
+
     private fun text(res: Int, video: Boolean): String = context.getString(mediaRes(res, video))
 
     private fun texts(video: Boolean) = OutcomeTexts(
@@ -50,7 +53,7 @@ internal class ItemProcessor(
      * published outputs it runs in the same non-cancellable block as the save, so an output that reached the
      * destination is always recorded (resume/retry never duplicates it).
      */
-    suspend fun process(jobId: Long, work: WorkItem, settings: JobSettings, record: suspend (ItemUpdate) -> Unit) {
+    suspend fun process(jobId: Long, work: WorkItem, settings: JobSettings, queued: QueuedWork, record: suspend (ItemUpdate) -> Unit) {
         val item = work.item
         val workDir = itemWorkDir(context, jobId, item.id)
         val update: ItemUpdate = try {
@@ -76,7 +79,7 @@ internal class ItemProcessor(
                 val result = if (video == null) {
                     engine.compress(source, settings.compression, workDir)
                 } else {
-                    videoEngine.compress(source, video, workDir, replacing, progress.reporter(jobId, item.id))
+                    videoEngine.compress(source, video, workDir, replacing, progress.reporter(jobId, item.id, item.originalBytes, queued, pace))
                 }
                 when (val plan = planEngineResult(result, settings)) {
                     is EnginePlan.Finish -> plan.update

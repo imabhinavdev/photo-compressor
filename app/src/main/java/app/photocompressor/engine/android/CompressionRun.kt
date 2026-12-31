@@ -121,7 +121,7 @@ internal class CompressionRun(
             val visualH = if (bake) work.height else info.height
 
             if (smartResized) {
-                notes += "Resized from ${info.width} × ${info.height} to $visualW × $visualH for a much smaller file. Turn off \"Reduce resolution\" to keep full size."
+                notes += "Resized from ${info.width} × ${info.height} to $visualW × $visualH for a much smaller file. To keep the full size, choose \"Keep original size\" in Advanced settings."
             } else if (resizing) {
                 notes += "Resized to $visualW × $visualH."
             }
