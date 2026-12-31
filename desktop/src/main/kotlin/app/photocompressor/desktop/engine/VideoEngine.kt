@@ -100,9 +100,14 @@ class VideoEngine {
         }
         val out = File(workDir, "output.mp4")
         val command = command(source, out, probe, plan, settings.removeAudio, encoder)
+        // FFmpeg sometimes reports a slightly earlier time than before. The bar should never go back.
+        var done = 0f
         val run = runProgram(command) { line ->
             val us = line.substringAfter("out_time_us=", "").toLongOrNull()
-            if (us != null && probe.durationMs > 0) onProgress((us / 1000f / probe.durationMs).coerceIn(0f, 0.99f))
+            if (us != null && probe.durationMs > 0) {
+                done = maxOf(done, (us / 1000f / probe.durationMs).coerceIn(0f, 0.99f))
+                onProgress(done)
+            }
         }
         if (run.exitCode != 0) {
             return if (workDir.usableSpace < SPARE_BYTES) {
