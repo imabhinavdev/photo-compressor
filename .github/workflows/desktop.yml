@@ -1,0 +1,93 @@
+# Tests the desktop app and builds its installers. They are kept as downloads of the run; nothing is published.
+name: Desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - desktop/**
+      - .github/workflows/desktop.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, runner: windows-2022, system: windows-x64, file: PhotoCompressor-Windows.exe }
+          - { name: Mac-AppleSilicon, runner: macos-15, system: macos-arm64, file: PhotoCompressor-Mac-AppleSilicon.dmg }
+          - { name: Mac-Intel, runner: macos-15-intel, system: macos-x64, file: PhotoCompressor-Mac-Intel.dmg }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        id: ffmpeg
+        with:
+          path: |
+            desktop/resources/${{ matrix.system }}
+          key: ffmpeg-${{ matrix.system }}-${{ hashFiles('desktop/scripts/build-ffmpeg.sh') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.system }}-${{ hashFiles('desktop/*.gradle.kts', 'desktop/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - if: steps.ffmpeg.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make diffutils perl nasm xz curl mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-zlib
+      - if: steps.ffmpeg.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        name: Build FFmpeg
+        shell: msys2 {0}
+        run: ./scripts/build-ffmpeg.sh
+      - if: steps.ffmpeg.outputs.cache-hit != 'true' && runner.os == 'macOS'
+        name: Build FFmpeg
+        run: |
+          command -v nasm || brew install nasm
+          ./scripts/build-ffmpeg.sh
+
+      # Windows Server leaves out the video support that normal Windows has.
+      - if: runner.os == 'Windows'
+        name: Add Media Foundation
+        shell: powershell
+        run: Install-WindowsFeature Server-Media-Foundation
+
+      - name: Test
+        run: ./gradlew test --console=plain
+      - name: Package
+        run: |
+          ./gradlew packageDistributionForCurrentOS --console=plain
+          mkdir -p build/installer
+          find build/compose/binaries/main \( -name '*.exe' -path '*/exe/*' -o -name '*.dmg' \) -exec cp {} "build/installer/${{ matrix.file }}" \;
+          ls -l build/installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: desktop/build/installer/*
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-report
+          path: |
+            desktop/build/screens
+            desktop/build/reports/tests
