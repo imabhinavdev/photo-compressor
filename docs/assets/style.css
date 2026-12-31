@@ -461,6 +461,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
 .footer nav { display: flex; gap: 20px; }
 .footer a { text-decoration: none; }
+.footer .credit { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .footer a:hover { color: var(--ink); }
 .footer .ic { width: .9em; height: .9em; }
 
